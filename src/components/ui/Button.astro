@@ -1,0 +1,30 @@
+---
+// shadcn/ui Button (New York), adapted to native Astro slots.
+import { cva, type VariantProps } from "class-variance-authority";
+import type { HTMLAttributes } from "astro/types";
+import { cn } from "../../lib/utils";
+
+const variants = cva(
+  "inline-flex shrink-0 items-center justify-center gap-2 rounded-md font-semibold whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 [&_svg]:shrink-0",
+  {
+    variants: {
+      variant: {
+        default: "bg-primary text-primary-foreground hover:bg-red-500",
+        outline: "border border-input bg-secondary hover:bg-accent",
+        ghost: "hover:bg-accent",
+      },
+      size: {
+        default: "h-10 px-4 text-sm",
+        lg: "h-12 px-6 text-base",
+        icon: "size-10 rounded-full",
+      },
+    },
+    defaultVariants: { variant: "default", size: "default" },
+  }
+);
+
+type Props = VariantProps<typeof variants> & (HTMLAttributes<"button"> | HTMLAttributes<"a">);
+const { variant, size, class: className, ...props } = Astro.props;
+const Tag = "href" in props ? "a" : "button";
+---
+<Tag data-slot="button" class={cn(variants({ variant, size }), className)} {...props}><slot /></Tag>

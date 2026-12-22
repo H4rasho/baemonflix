@@ -1,0 +1,12 @@
+---
+import Button from "./ui/Button.astro";
+import Plus from "lucide-astro/Plus";
+import Check from "lucide-astro/Check";
+import type { Video } from "../lib/demo";
+interface Props { video: Video; compact?: boolean }
+const { video, compact } = Astro.props;
+---
+<Button size={compact ? "icon" : "lg"} variant="outline" data-save={video.id}
+  aria-label={'Mi lista: ' + video.title} aria-pressed="false" class="save">
+  <Plus size={21} /><Check size={21} />{!compact && "Mi lista"}
+</Button>

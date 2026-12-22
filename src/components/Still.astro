@@ -1,0 +1,11 @@
+---
+import type { Video } from "../lib/demo";
+interface Props { video: Video }
+const { video: { tile } } = Astro.props;
+const position = (tile % 2) * 100 + "% " + Math.floor(tile / 2) * 100 / 3 + "%";
+---
+<span aria-hidden="true" class:list={["still", { portrait: tile < 0 }]}
+  style={tile < 0
+    ? { backgroundImage: "url(./demo/sheesh.webp)" }
+    : { backgroundImage: "url(./demo/stills.webp)", backgroundPosition: position }
+  }></span>
