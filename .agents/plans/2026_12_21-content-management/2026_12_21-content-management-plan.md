@@ -15,7 +15,7 @@ implemented_by:
     version: "6"
     reasoning_effort: "unknown"
 
-last_implementation_at: "2026-12-22T11:04:45Z"
+last_implementation_at: "2026-12-22T11:47:09Z"
 has_completed_all_phases: "false"
 ---
 
@@ -112,14 +112,21 @@ Permitir que una persona publique contenido oficial editando archivos YAML y Mar
 
 **Descripción:** incorporar un episodio como video y comprobar que la serie se actualiza sin editar su ficha ni crear un segundo registro.
 
-**Acciones pendientes**
+**Acciones completadas**
 
-- [ ] Crear la colección YAML `series` con `Series` y `SeriesStatus = "ongoing" | "completed"`. Separar `releaseStatus` de `status`: una serie en emisión puede estar publicada. Admitir descripción, categorías, era y referencias de portada y póster.
-- [ ] Extender `Video` con `series`, `season` y `episode`. Permitir los tres campos juntos o ninguno. Exigir enteros positivos y unicidad de la combinación de serie, temporada y episodio. No crear una colección paralela de episodios.
-- [ ] Implementar `getSeriesById(id: string): Promise<Series | undefined>` y `getEpisodes(seriesId: string): Promise<Video[]>`. Ordenar numéricamente por temporada y episodio. Derivar del resultado publicado las temporadas, el número de episodios, el último publicado por fecha y los vecinos anterior y siguiente. Mostrar una duración total únicamente cuando se conozcan todas las duraciones.
-- [ ] Comprobar con dos temporadas los episodios 2 y 10, los extremos de navegación, los saltos entre temporadas, un borrador intermedio y un video independiente. Verificar que se rechazan campos incompletos, series inexistentes y episodios duplicados.
-- [ ] Verificar los cambios mediante typechecking, linting y tests con el comando de verificación del proyecto (consultarlo en AGENTS.md o en la configuración del proyecto). Corregir cualquier problema encontrado.
-- [ ] DETENERSE. Presentar los cambios al usuario para su revisión y sugerir mensajes de commit (o títulos de pull request cuando las fases se implementen mediante pull requests). No continuar con la siguiente fase hasta que el usuario lo solicite explícitamente.
+- [x] Crear la colección YAML `series` con `Series` y `SeriesStatus = "ongoing" | "completed"`. Separar `releaseStatus` de `status`: una serie en emisión puede estar publicada. Admitir descripción, categorías, era y referencias de portada y póster.
+- [x] Extender `Video` con `series`, `season` y `episode`. Permitir los tres campos juntos o ninguno. Exigir enteros positivos y unicidad de la combinación de serie, temporada y episodio. No crear una colección paralela de episodios.
+- [x] Implementar `getSeriesById(id: string): Promise<Series | undefined>` y `getEpisodes(seriesId: string): Promise<Video[]>`. Ordenar numéricamente por temporada y episodio. Derivar del resultado publicado las temporadas, el número de episodios, el último publicado por fecha y los vecinos anterior y siguiente. Mostrar una duración total únicamente cuando se conozcan todas las duraciones.
+- [x] Comprobar con dos temporadas los episodios 2 y 10, los extremos de navegación, los saltos entre temporadas, un borrador intermedio y un video independiente. Verificar que se rechazan campos incompletos, series inexistentes y episodios duplicados.
+- [x] Verificar los cambios mediante typechecking, linting y tests con el comando de verificación del proyecto (consultarlo en AGENTS.md o en la configuración del proyecto). Corregir cualquier problema encontrado.
+- [x] DETENERSE. Presentar los cambios al usuario para su revisión y sugerir mensajes de commit (o títulos de pull request cuando las fases se implementen mediante pull requests). No continuar con la siguiente fase hasta que el usuario lo solicite explícitamente.
+
+**Validación realizada**
+
+- Se añadieron BAEMON HOUSE y su primer episodio como borradores, con referencias oficiales de YG Entertainment y BABYMONSTER. El episodio se registra en `videos`.
+- Una copia aislada verificó el orden numérico, el salto entre temporadas, los extremos de navegación, el último episodio por fecha, el recuento y la duración total. El borrador intermedio quedó fuera de la navegación y el video independiente quedó fuera de los episodios. La duración total se omitió para una serie vacía y cuando faltó la duración de un episodio publicado.
+- El build rechazó campos incompletos, una temporada cero, un episodio fraccionario, referencias a series y eras inexistentes, IDs de series repetidos y episodios duplicados, incluso en borrador.
+- Pasaron `pnpm build` y `astro check`, con cero diagnósticos de tipos en la copia aislada. `pnpm preview` sirvió la portada con HTTP 200. El proyecto carece de comandos configurados de linting y tests.
 
 ### Fase 5. Fotografías y galerías externas
 
@@ -161,4 +168,4 @@ Permitir que una persona publique contenido oficial editando archivos YAML y Mar
 
 ## Próximo paso
 
-Revisar la fase 3 y, tras la aprobación explícita, implementar la fase 4 sobre series, temporadas y episodios.
+Revisar la fase 4 y, tras la aprobación explícita, implementar la fase 5 sobre fotografías y galerías externas.

@@ -5,6 +5,12 @@ import { isHttpsOrigin, parseHttpsUrl } from "./lib/providers/urls";
 
 const stableId = z.string().regex(/^[A-Za-z0-9_-]+$/);
 const publicationStatus = z.enum(["draft", "published"]);
+const seriesStatus = z.enum(["ongoing", "completed"]);
+const publicImagePath = z.string().regex(
+  /^\/(?:[\w-]+\/)*[\w-]+\.(?:avif|gif|jpe?g|png|webp)$/i,
+  "Expected a public image path such as /thumbnails/video.webp",
+);
+const episodeNumber = z.number().int().positive().safe();
 const editorialFields = {
   id: stableId,
   name: z.string().trim().min(1),
@@ -98,6 +104,28 @@ const eras = defineCollection({
   }).strict(),
 });
 
+const series = defineCollection({
+  loader: glob({
+    base: "./src/content/series",
+    pattern: "**/*.{yaml,yml}",
+    generateId: ({ entry }) => entry,
+  }),
+  schema: z.object({
+    id: stableId,
+    title: z.string().trim().min(1),
+    description: z.string().trim().min(1).optional(),
+    categories: z.array(categoryId).nonempty().refine(
+      ids => new Set(ids).size === ids.length,
+      "A series cannot list the same category twice",
+    ),
+    era: stableId.optional(),
+    cover: publicImagePath.optional(),
+    poster: publicImagePath.optional(),
+    releaseStatus: seriesStatus,
+    status: publicationStatus,
+  }).strict(),
+});
+
 const videos = defineCollection({
   loader: glob({
     base: "./src/content/videos",
@@ -119,14 +147,28 @@ const videos = defineCollection({
       "A video cannot list the same member twice",
     ).optional(),
     era: stableId.optional(),
+    series: stableId.optional(),
+    season: episodeNumber.optional(),
+    episode: episodeNumber.optional(),
     status: publicationStatus,
     durationSeconds: z.number().int().positive().optional(),
-    thumbnail: z.string().regex(
-      /^\/(?:[\w-]+\/)*[\w-]+\.(?:avif|gif|jpe?g|png|webp)$/i,
-      "Expected a public image path such as /thumbnails/video.webp",
-    ).optional(),
-  }).strict(),
+    thumbnail: publicImagePath.optional(),
+  }).strict().superRefine((video, context) => {
+    const fields = ["series", "season", "episode"] as const;
+    if (fields.every(field => video[field] === undefined)) return;
+
+    for (const field of fields) {
+      if (video[field] === undefined) {
+        context.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: [field],
+          message: "Provide series, season, and episode together",
+        });
+      }
+    }
+  }),
 });
 
-export const collections = { categories, publishers, group, members, eras, videos };
+export const collections = { categories, publishers, group, members, eras, series, videos };
 export type PublicationStatus = z.infer<typeof publicationStatus>;
+export type SeriesStatus = z.infer<typeof seriesStatus>;
