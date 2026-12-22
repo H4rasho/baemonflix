@@ -1,10 +1,19 @@
 import { defineCollection, z } from "astro:content";
 import { glob } from "astro/loaders";
 import { ui } from "./i18n";
-import { isHttpsOrigin } from "./lib/providers/urls";
+import { isHttpsOrigin, parseHttpsUrl } from "./lib/providers/urls";
 
 const stableId = z.string().regex(/^[A-Za-z0-9_-]+$/);
 const publicationStatus = z.enum(["draft", "published"]);
+const editorialFields = {
+  id: stableId,
+  name: z.string().trim().min(1),
+  status: publicationStatus,
+  references: z.array(z.string().refine(
+    url => parseHttpsUrl(url) !== undefined,
+    "Expected an HTTPS reference URL",
+  )).nonempty(),
+};
 const account = z.string().regex(/^[A-Za-z0-9_.-]+$/, "Expected a handle without @");
 const sourceFields = { publisher: stableId };
 const sourceUrl = z.string().min(1);
@@ -56,6 +65,39 @@ const publishers = defineCollection({
   }).strict(),
 });
 
+const group = defineCollection({
+  loader: glob({
+    base: "./src/content/group",
+    pattern: "**/*.md",
+    generateId: ({ entry }) => entry,
+  }),
+  schema: z.object({
+    ...editorialFields,
+    debutedAt: z.string().date(),
+  }).strict(),
+});
+
+const members = defineCollection({
+  loader: glob({
+    base: "./src/content/members",
+    pattern: "**/*.md",
+    generateId: ({ entry }) => entry,
+  }),
+  schema: z.object(editorialFields).strict(),
+});
+
+const eras = defineCollection({
+  loader: glob({
+    base: "./src/content/eras",
+    pattern: "**/*.{yaml,yml}",
+    generateId: ({ entry }) => entry,
+  }),
+  schema: z.object({
+    ...editorialFields,
+    startedAt: z.string().date(),
+  }).strict(),
+});
+
 const videos = defineCollection({
   loader: glob({
     base: "./src/content/videos",
@@ -72,6 +114,11 @@ const videos = defineCollection({
       ids => new Set(ids).size === ids.length,
       "A video cannot list the same category twice",
     ),
+    members: z.array(stableId).refine(
+      ids => new Set(ids).size === ids.length,
+      "A video cannot list the same member twice",
+    ).optional(),
+    era: stableId.optional(),
     status: publicationStatus,
     durationSeconds: z.number().int().positive().optional(),
     thumbnail: z.string().regex(
@@ -81,5 +128,5 @@ const videos = defineCollection({
   }).strict(),
 });
 
-export const collections = { categories, publishers, videos };
+export const collections = { categories, publishers, group, members, eras, videos };
 export type PublicationStatus = z.infer<typeof publicationStatus>;

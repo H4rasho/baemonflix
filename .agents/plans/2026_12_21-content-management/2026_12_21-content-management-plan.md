@@ -15,7 +15,7 @@ implemented_by:
     version: "6"
     reasoning_effort: "unknown"
 
-last_implementation_at: "2026-12-22T10:47:26Z"
+last_implementation_at: "2026-12-22T11:04:45Z"
 has_completed_all_phases: "false"
 ---
 
@@ -93,14 +93,20 @@ Permitir que una persona publique contenido oficial editando archivos YAML y Mar
 
 **Descripción:** consultar la biografía del grupo y las de sus integrantes y obtener videos relacionados sin mantener listas duplicadas.
 
-**Acciones pendientes**
+**Acciones completadas**
 
-- [ ] Crear `group` y `members` en Markdown con los contratos `Group` y `Member`. Separar metadatos del cuerpo biográfico y registrar referencias oficiales. Preparar una ficha del grupo y una por integrante; mantener en borrador cualquier biografía pendiente de revisión.
-- [ ] Crear `eras` en YAML con el contrato `Era`. Ampliar `Video` con referencias opcionales a `members` y `era`. Ampliar `VideoFilters` para combinar integrante, era y categoría. No interpretar la ausencia de integrantes como participación individual de todas.
-- [ ] Implementar `getMembers(): Promise<Member[]>`, `getMemberById(id: string): Promise<Member | undefined>`, `getGroup(): Promise<Group>` y `getEras(): Promise<Era[]>`. Exigir una única ficha publicada del grupo al ejecutar `getGroup()`; informar si falta o hay más de una.
-- [ ] Ejecutar consultas con datos de prueba para comprobar la lectura del cuerpo Markdown, el filtro combinado, un video compartido por dos integrantes, una búsqueda sin coincidencias y la exclusión de borradores. Rechazar referencias rotas sin crear nuevas páginas.
-- [ ] Verificar los cambios mediante typechecking, linting y tests con el comando de verificación del proyecto (consultarlo en AGENTS.md o en la configuración del proyecto). Corregir cualquier problema encontrado.
-- [ ] DETENERSE. Presentar los cambios al usuario para su revisión y sugerir mensajes de commit (o títulos de pull request cuando las fases se implementen mediante pull requests). No continuar con la siguiente fase hasta que el usuario lo solicite explícitamente.
+- [x] Crear `group` y `members` en Markdown con los contratos `Group` y `Member`. Separar metadatos del cuerpo biográfico y registrar referencias oficiales. Preparar una ficha del grupo y una por integrante; mantener en borrador cualquier biografía pendiente de revisión.
+- [x] Crear `eras` en YAML con el contrato `Era`. Ampliar `Video` con referencias opcionales a `members` y `era`. Ampliar `VideoFilters` para combinar integrante, era y categoría. No interpretar la ausencia de integrantes como participación individual de todas.
+- [x] Implementar `getMembers(): Promise<Member[]>`, `getMemberById(id: string): Promise<Member | undefined>`, `getGroup(): Promise<Group>` y `getEras(): Promise<Era[]>`. Exigir una única ficha publicada del grupo al ejecutar `getGroup()`; informar si falta o hay más de una.
+- [x] Ejecutar consultas con datos de prueba para comprobar la lectura del cuerpo Markdown, el filtro combinado, un video compartido por dos integrantes, una búsqueda sin coincidencias y la exclusión de borradores. Rechazar referencias rotas sin crear nuevas páginas.
+- [x] Verificar los cambios mediante typechecking, linting y tests con el comando de verificación del proyecto (consultarlo en AGENTS.md o en la configuración del proyecto). Corregir cualquier problema encontrado.
+- [x] DETENERSE. Presentar los cambios al usuario para su revisión y sugerir mensajes de commit (o títulos de pull request cuando las fases se implementen mediante pull requests). No continuar con la siguiente fase hasta que el usuario lo solicite explícitamente.
+
+**Validación realizada**
+
+- Se registraron el perfil del grupo, siete biografías breves y cinco eras con referencias oficiales. Las nueve fichas de video tienen una era y la ficha de SHEESH registra participación individual a partir de la cobertura oficial.
+- Una copia aislada comprobó la lectura del cuerpo Markdown, tres filtros combinados, un video compartido, consultas vacías y exclusión de borradores. El build rechazó referencias rotas, IDs duplicados y listas con una integrante repetida. También se comprobó el error de `getGroup()` con cero o dos fichas publicadas.
+- `pnpm build` pasó y `astro check` informó cero errores, advertencias y sugerencias. La portada y los recursos generados coincidieron byte a byte con la compilación anterior, y `pnpm preview` sirvió esa portada con HTTP 200. El proyecto carece de comandos configurados de linting y tests.
 
 ### Fase 4. Series, temporadas y episodios
 
@@ -155,4 +161,4 @@ Permitir que una persona publique contenido oficial editando archivos YAML y Mar
 
 ## Próximo paso
 
-Revisar la fase 2 y, tras la aprobación explícita, implementar la fase 3 sobre biografías, integrantes y eras.
+Revisar la fase 3 y, tras la aprobación explícita, implementar la fase 4 sobre series, temporadas y episodios.
