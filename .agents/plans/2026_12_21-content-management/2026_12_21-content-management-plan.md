@@ -1,0 +1,135 @@
+---
+name: "2026_12_21-content-management"
+description: "Administrar el catálogo oficial de BAEMONFLIX con Astro Content Collections y archivos locales, conservando la portada actual."
+created_at: "2026-12-22T00:53:33Z"
+created_by:
+  tool: "Codex"
+  model:
+    name: "OpenAI GPT"
+    version: "unknown"
+    reasoning_effort: "unknown"
+---
+
+# Gestión de contenido de BAEMONFLIX
+
+## Objetivo
+
+Permitir que una persona publique contenido oficial editando archivos YAML y Markdown sin modificar componentes ni mantener un servidor. Generar el catálogo durante la compilación, conservar la portada y los favoritos actuales, y detectar errores editoriales antes de publicar.
+
+## Contexto
+
+- [AGENTS.md](../../../AGENTS.md): código, comentarios, recursos y documentación de implementación en inglés. Conservar los patrones de Astro, TypeScript y Tailwind CSS y ejecutar `pnpm build` tras cambios de código o recursos. Este plan de trabajo sigue el formato en español solicitado.
+- [README.md](../../../README.md): los datos de ejemplo no acreditan procedencia ni duración real. El arte de [public/demo/](../../../public/demo/) es provisional. No publicarlo como material oficial.
+- [package.json](../../../package.json), [astro.config.mjs](../../../astro.config.mjs) y [tsconfig.json](../../../tsconfig.json): Astro 5.16.9, generación estática y Tailwind. Hay scripts de desarrollo, compilación y previsualización, pero no comandos propios de typechecking, linting ni tests.
+- [src/lib/demo.ts](../../../src/lib/demo.ts): `Video` se infiere del array de ejemplo; `id` coincide con el identificador de YouTube. `featured` depende de la posición y `watch(video)` solo genera enlaces de YouTube.
+- [src/pages/index.astro](../../../src/pages/index.astro): el carrusel y las filas dependen de cortes del array. La primera diapositiva utiliza arte específico de SHEESH. El diálogo contiene todas las tarjetas; no añadir otra copia del catálogo al JavaScript del cliente.
+- [Card.astro](../../../src/components/Card.astro), [Save.astro](../../../src/components/Save.astro) y [Still.astro](../../../src/components/Still.astro): consumen el tipo de demostración. Las imágenes dependen de `tile` y de una lámina de miniaturas, no de una referencia editorial independiente.
+- [src/lib/landing.ts](../../../src/lib/landing.ts): conservar `data-browse`, `data-id`, `data-save`, la búsqueda sin distinción de mayúsculas ni tildes y el array de IDs en `localStorage["baemonflix:saved"]`.
+- [src/i18n/en.ts](../../../src/i18n/en.ts) y [src/i18n/index.ts](../../../src/i18n/index.ts): mantener aquí textos de interfaz y accesibilidad. Conservar las claves `musicVideo`, `performance`, `live` y `behindTheScenes`; no usar traducciones como identificadores.
+
+### Alcance y reglas comunes
+
+- Administrar manualmente las colecciones de `src/content/` desde Git. Definir sus esquemas en `src/content.config.ts` y consultar el catálogo desde `src/lib/catalog/` durante el build. No exponer rutas HTTP ni cargar el catálogo desde servicios externos en cada visita.
+- Cada entrada tendrá un identificador estable independiente del título, el año, la carpeta y el orden de lectura. Las relaciones usarán IDs, no copias de otras fichas. El esquema validará la estructura y la comprobación conjunta verificará las relaciones que abarcan varias entradas.
+- Separar datos editoriales y etiquetas de interfaz. Una categoría nueva requiere su clave y su traducción en inglés. No deducir el carácter oficial de una publicación por el dominio de la plataforma: revisar manualmente la cuenta de origen.
+- No incluir CMS, base de datos, backend, importación automática, almacenamiento de originales, contenido de fans, rediseño, nuevas páginas de perfiles, galerías o series ni reproductores integrados. Preparar consultas y enlaces, sin cargar scripts de terceros.
+- En cada fase, comprobar la entrega con casos reproducibles antes de pasar a revisión. Ejecutar `pnpm build` y usar `pnpm preview` para las comprobaciones de interfaz. Para los fallos esperados, usar datos temporales aislados, retirarlos y repetir el build válido. Registrar los controles no disponibles; el build no sustituye el análisis de tipos, el linting ni una suite de pruebas.
+
+## Fases
+
+### Fase 1. Catálogo de videos
+
+**Descripción:** sustituir los datos de demostración por fichas YAML. Como primera prueba, agregar una ficha válida debe bastar para verla en el catálogo de la portada sin editar TypeScript.
+
+**Acciones pendientes**
+
+- [ ] Crear las colecciones `videos` y `categories` y sus contratos `Video`, `Category` y `PublicationStatus = "draft" | "published"`. Validar título, ID estable, fecha de publicación, fuente de YouTube, categorías y estado. Admitir duración en segundos y miniatura cuando estén verificadas. No exigir `tile` ni inventar duraciones.
+- [ ] Crear `getVideos(filters?: VideoFilters): Promise<Video[]>`, `getVideoById(id: string): Promise<Video | undefined>` y `getCategories(): Promise<Category[]>`. Admitir filtrado por categoría y ordenar de forma determinista por fecha y luego por ID. Excluir borradores en listas, búsquedas y consultas por ID.
+- [ ] Revisar cada ficha de `src/lib/demo.ts` antes de migrarla. Conservar los IDs de YouTube ya usados por los favoritos. Dejar en borrador los datos sin verificar; usar una selección temporal explícita por ID hasta la fase 6. No convertir el orden de ejemplo en un ranking real.
+- [ ] Migrar `index.astro`, `Card.astro`, `Save.astro` y `Still.astro` al nuevo contrato. Retirar el array, el tipo inferido y `featured` de la demo al sustituir sus consumidores. Mantener los enlaces de YouTube hasta la fase 2. Asociar arte al contenido correcto, no al índice de la diapositiva, y admitir entradas sin miniatura y una portada sin destacados.
+- [ ] Adaptar el filtrado de `landing.ts` para reconocer todas las categorías de una tarjeta por clave exacta, manteniendo la categoría principal visible. Comprobar la navegación, el buscador, el diálogo, el carrusel y el alta y baja de favoritos tras recargar.
+- [ ] Comprobar que una ficha nueva aparece en sus dos categorías, que un borrador no aparece, que un favorito previo sigue guardado y que una referencia inexistente o un ID duplicado impide compilar con un diagnóstico útil.
+- [ ] Verificar los cambios mediante typechecking, linting y tests con el comando de verificación del proyecto (consultarlo en AGENTS.md o en la configuración del proyecto). Corregir cualquier problema encontrado.
+- [ ] DETENERSE. Presentar los cambios al usuario para su revisión y sugerir mensajes de commit (o títulos de pull request cuando las fases se implementen mediante pull requests). No continuar con la siguiente fase hasta que el usuario lo solicite explícitamente.
+
+### Fase 2. Fuentes y publicadores oficiales
+
+**Descripción:** permitir abrir contenido de distintas plataformas desde las tarjetas actuales, con una fuente revisada y un enlace de origen válido.
+
+**Acciones pendientes**
+
+- [ ] Crear `publishers` en YAML con el contrato `Publisher`: ID, nombre y cuentas oficiales por plataforma. Registrar solo cuentas verificadas manualmente del grupo, su agencia o medios oficiales. Migrar las referencias de los videos de la fase 1 sin cambiar sus IDs.
+- [ ] Definir `Provider = "youtube" | "instagram" | "tiktok" | "external"` y `MediaSource` con proveedor, referencia al publicador e ID o URL según el proveedor. Distinguir el ID de la ficha del identificador externo. No admitir HTML de terceros.
+- [ ] Implementar en `src/lib/providers/` el contrato `ContentProvider`: `getSourceUrl(source: MediaSource): string`, `getEmbedUrl(source: MediaSource): string | null` y `validateSource(source: MediaSource): boolean`. Validar protocolo HTTPS, dominio y formato según proveedor; para `external`, exigir un origen autorizado. Devolver `null` cuando no haya una integración conocida. Una URL de integración no garantiza disponibilidad.
+- [ ] Sustituir `watch(video)` por el enlace de origen en portada y tarjetas. Retirar `src/lib/demo.ts` cuando no conserve consumidores. Adaptar `ui.watch` y sus llamadas para anunciar el destino correcto en inglés, por ejemplo `Watch {title} on {provider}`, conservando `target="_blank"` y `rel="noopener"`.
+- [ ] Probar una fuente válida por proveedor, una URL incompatible, un publicador inexistente, una cuenta no autorizada y dos enlaces equivalentes al mismo video. Verificar que los errores bloquean el build y que no se descargan reproductores al navegar.
+- [ ] Verificar los cambios mediante typechecking, linting y tests con el comando de verificación del proyecto (consultarlo en AGENTS.md o en la configuración del proyecto). Corregir cualquier problema encontrado.
+- [ ] DETENERSE. Presentar los cambios al usuario para su revisión y sugerir mensajes de commit (o títulos de pull request cuando las fases se implementen mediante pull requests). No continuar con la siguiente fase hasta que el usuario lo solicite explícitamente.
+
+### Fase 3. Biografías, integrantes y eras
+
+**Descripción:** consultar la biografía del grupo y las de sus integrantes y obtener videos relacionados sin mantener listas duplicadas.
+
+**Acciones pendientes**
+
+- [ ] Crear `group` y `members` en Markdown con los contratos `Group` y `Member`. Separar metadatos del cuerpo biográfico y registrar referencias oficiales. Preparar una ficha del grupo y una por integrante; mantener en borrador cualquier biografía pendiente de revisión.
+- [ ] Crear `eras` en YAML con el contrato `Era`. Ampliar `Video` con referencias opcionales a `members` y `era`. Ampliar `VideoFilters` para combinar integrante, era y categoría. No interpretar la ausencia de integrantes como participación individual de todas.
+- [ ] Implementar `getMembers(): Promise<Member[]>`, `getMemberById(id: string): Promise<Member | undefined>`, `getGroup(): Promise<Group>` y `getEras(): Promise<Era[]>`. Exigir una única ficha publicada del grupo al ejecutar `getGroup()`; informar si falta o hay más de una.
+- [ ] Ejecutar consultas con datos de prueba para comprobar la lectura del cuerpo Markdown, el filtro combinado, un video compartido por dos integrantes, una búsqueda sin coincidencias y la exclusión de borradores. Rechazar referencias rotas sin crear nuevas páginas.
+- [ ] Verificar los cambios mediante typechecking, linting y tests con el comando de verificación del proyecto (consultarlo en AGENTS.md o en la configuración del proyecto). Corregir cualquier problema encontrado.
+- [ ] DETENERSE. Presentar los cambios al usuario para su revisión y sugerir mensajes de commit (o títulos de pull request cuando las fases se implementen mediante pull requests). No continuar con la siguiente fase hasta que el usuario lo solicite explícitamente.
+
+### Fase 4. Series, temporadas y episodios
+
+**Descripción:** incorporar un episodio como video y comprobar que la serie se actualiza sin editar su ficha ni crear un segundo registro.
+
+**Acciones pendientes**
+
+- [ ] Crear la colección YAML `series` con `Series` y `SeriesStatus = "ongoing" | "completed"`. Separar `releaseStatus` de `status`: una serie en emisión puede estar publicada. Admitir descripción, categorías, era y referencias de portada y póster.
+- [ ] Extender `Video` con `series`, `season` y `episode`. Permitir los tres campos juntos o ninguno. Exigir enteros positivos y unicidad de la combinación de serie, temporada y episodio. No crear una colección paralela de episodios.
+- [ ] Implementar `getSeriesById(id: string): Promise<Series | undefined>` y `getEpisodes(seriesId: string): Promise<Video[]>`. Ordenar numéricamente por temporada y episodio. Derivar del resultado publicado las temporadas, el número de episodios, el último publicado por fecha y los vecinos anterior y siguiente. Mostrar una duración total únicamente cuando se conozcan todas las duraciones.
+- [ ] Comprobar con dos temporadas los episodios 2 y 10, los extremos de navegación, los saltos entre temporadas, un borrador intermedio y un video independiente. Verificar que se rechazan campos incompletos, series inexistentes y episodios duplicados.
+- [ ] Verificar los cambios mediante typechecking, linting y tests con el comando de verificación del proyecto (consultarlo en AGENTS.md o en la configuración del proyecto). Corregir cualquier problema encontrado.
+- [ ] DETENERSE. Presentar los cambios al usuario para su revisión y sugerir mensajes de commit (o títulos de pull request cuando las fases se implementen mediante pull requests). No continuar con la siguiente fase hasta que el usuario lo solicite explícitamente.
+
+### Fase 5. Fotografías y galerías externas
+
+**Descripción:** registrar una publicación oficial con una o varias fotografías y recuperarla por integrante, categoría o era sin copiar los originales.
+
+**Acciones pendientes**
+
+- [ ] Crear `photos` en YAML con el contrato `PhotoGallery`: ID, título, fecha, `MediaSource`, categorías, integrantes y era opcionales y estado editorial. Representar una publicación de varias fotos mediante una sola ficha y su enlace original.
+- [ ] Implementar `getPhotoGalleries(filters?: PhotoFilters): Promise<PhotoGallery[]>` con filtros combinables por categoría, integrante y era. Reutilizar las reglas de publicación, validación de fuentes y orden estable de los videos, sin mezclar fotos con los resultados del buscador actual de videos.
+- [ ] Probar una fotografía individual, una galería compartida por varias integrantes, una consulta vacía y un borrador. Verificar que el enlace original funciona sin una URL de integración y que se rechazan fuentes duplicadas o referencias inválidas.
+- [ ] Verificar los cambios mediante typechecking, linting y tests con el comando de verificación del proyecto (consultarlo en AGENTS.md o en la configuración del proyecto). Corregir cualquier problema encontrado.
+- [ ] DETENERSE. Presentar los cambios al usuario para su revisión y sugerir mensajes de commit (o títulos de pull request cuando las fases se implementen mediante pull requests). No continuar con la siguiente fase hasta que el usuario lo solicite explícitamente.
+
+### Fase 6. Selección editorial de la portada
+
+**Descripción:** permitir cambiar los destacados, las filas y su orden desde YAML sin modificar el diseño de la portada.
+
+**Acciones pendientes**
+
+- [ ] Crear `playlists` y `homepage` en YAML con los contratos `Playlist` y `HomepageConfig`. Definir listas ordenadas de IDs de videos, destacados y secciones con claves estables. Distinguir selección manual por IDs o playlist y selección automática por filtros, orden y límite. No usar etiquetas traducidas como claves.
+- [ ] Implementar `getPlaylistById(id: string): Promise<Playlist | undefined>` y `getHomepage(): Promise<Homepage>`. Resolver referencias a videos publicados, respetar el orden manual y aplicar desempate por ID en filas automáticas. Rechazar referencias explícitas inexistentes o no publicadas, modos contradictorios y límites inválidos.
+- [ ] Sustituir la selección temporal de `index.astro` por `getHomepage()`. Mantener los textos de las filas en `src/i18n/en.ts`. Omitir filas automáticas vacías y adaptar los controles al número real de destacados, incluidos cero y uno. No presentar una selección manual como una métrica de reproducciones.
+- [ ] Verificar que cambiar el primer destacado cambia también su imagen, título, enlace y favorito; que una publicación nueva entra en una fila automática sin alterar las manuales; y que las playlists conservan su orden. Comparar el diseño en escritorio y móvil con la portada de referencia.
+- [ ] Verificar los cambios mediante typechecking, linting y tests con el comando de verificación del proyecto (consultarlo en AGENTS.md o en la configuración del proyecto). Corregir cualquier problema encontrado.
+- [ ] DETENERSE. Presentar los cambios al usuario para su revisión y sugerir mensajes de commit (o títulos de pull request cuando las fases se implementen mediante pull requests). No continuar con la siguiente fase hasta que el usuario lo solicite explícitamente.
+
+### Fase 7. Integridad del catálogo y guía editorial
+
+**Descripción:** comprobar el catálogo completo en cada compilación y permitir que otra persona publique una ficha siguiendo únicamente la documentación del repositorio.
+
+**Acciones pendientes**
+
+- [ ] Consolidar las comprobaciones de las fases anteriores en la compilación estática, incluidas las colecciones todavía no consumidas por páginas. Validar esquemas, IDs, referencias, fuentes normalizadas, publicadores, episodios, playlists y portada. Revisar los IDs antes de que una entrada pueda sobrescribir silenciosamente otra. Identificar colección, archivo o ID, campo y motivo en cada error.
+- [ ] Repetir los casos válidos e inválidos por colección con datos aislados. Comprobar además que ningún borrador llegue a los resultados publicados, que dos alias de la misma fuente se detecten y que un cambio de carpeta no rompa favoritos ni referencias. Retirar los datos de prueba antes de la verificación final.
+- [ ] Actualizar `README.md` en inglés con la estructura real, plantillas mínimas de YAML y Markdown, IDs estables, fechas, fuentes oficiales, revisión manual de cuentas, alta de categorías y traducciones, paso de borrador a publicado, orden de portada y recuperación ante un error del build. Sustituir las instrucciones obsoletas de la demo.
+- [ ] Seguir la guía para agregar un video, vincularlo a una serie, incorporarlo a una playlist y localizarlo en la portada. Verificar que el HTML generado no incluya borradores, reproductores externos precargados ni una segunda copia serializada del catálogo. Registrar el resultado y las limitaciones de la búsqueda actual sin rediseñarla.
+- [ ] Verificar los cambios mediante typechecking, linting y tests con el comando de verificación del proyecto (consultarlo en AGENTS.md o en la configuración del proyecto). Corregir cualquier problema encontrado.
+- [ ] DETENERSE. Presentar los cambios al usuario para su revisión y sugerir mensajes de commit (o títulos de pull request cuando las fases se implementen mediante pull requests). No continuar con la siguiente fase hasta que el usuario lo solicite explícitamente.
+
+## Próximo paso
+
+Implementar únicamente la fase 1 para validar la publicación de videos desde YAML en la portada existente.
