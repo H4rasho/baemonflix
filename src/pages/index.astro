@@ -12,41 +12,42 @@ import Still from "../components/Still.astro";
 import Save from "../components/Save.astro";
 import Card from "../components/Card.astro";
 import { videos, featured, watch } from "../lib/demo";
+import { defaultLocale, ui } from "../i18n";
 import "../styles/global.css";
 
-const categories = ["Videoclips", "Performances", "En vivo", "Detrás de cámaras"];
+const categories = Object.entries(ui.categories);
 const rows = [
-  { name: "En tendencia", items: videos.slice(1,5) },
-  { name: "Más de BABYMONSTER", items: videos.slice(5) },
+  { name: ui.trending, items: videos.slice(1,5) },
+  { name: ui.more, items: videos.slice(5) },
 ];
 ---
 <!doctype html>
-<html lang="es">
+<html lang={defaultLocale}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>BAEMONFLIX — BABYMONSTER</title>
-    <meta name="description" content="Explora videoclips, actuaciones en vivo y detrás de cámaras de BABYMONSTER." />
+    <meta name="description" content={ui.description} />
     <meta name="theme-color" content="#09090b" />
     <link rel="preload" as="image" href="./demo/sheesh.webp" />
   </head>
   <body>
     <header>
-      <a href="#inicio" aria-label="Baemonflix · Inicio"><img src="./baemonflix.svg" alt="BAEMONFLIX" class="logo" /></a>
-      <nav id="nav" aria-label="Navegación principal">
-        <a href="#inicio" aria-current="page">Inicio</a>
-        {categories.map(name => <button data-browse={name}>{name}</button>)}
+      <a href="#home" aria-label={`Baemonflix · ${ui.home}`}><img src="./baemonflix.svg" alt="BAEMONFLIX" class="logo" /></a>
+      <nav id="nav" aria-label={ui.navigation}>
+        <a href="#home" aria-current="page">{ui.home}</a>
+        {categories.map(([key, label]) => <button data-browse={key}>{label}</button>)}
       </nav>
       <div class="tools">
-        <Button size="icon" variant="ghost" data-browse="Buscar" aria-label="Buscar"><Search size={22} /></Button>
+        <Button size="icon" variant="ghost" data-browse="search" aria-label={ui.search}><Search size={22} /></Button>
         <i></i>
-        <button data-browse="Mi lista" aria-label="Mi lista"><Bookmark size={20} /><span>Mi lista</span></button>
-        <Button size="icon" variant="ghost" aria-label="Menú" aria-expanded="false" aria-controls="nav" id="menu"><Menu size={22}/></Button>
+        <button data-browse="saved" aria-label={ui.myList}><Bookmark size={20} /><span>{ui.myList}</span></button>
+        <Button size="icon" variant="ghost" aria-label={ui.menu} aria-expanded="false" aria-controls="nav" id="menu"><Menu size={22}/></Button>
       </div>
     </header>
 
-    <main id="inicio">
-      <section class="hero" aria-label="Destacados" aria-roledescription="carrusel">
+    <main id="home">
+      <section class="hero" aria-label={ui.featured} aria-roledescription={ui.carousel}>
         <div aria-live="polite">
           {featured.map((video,i) =>
             <div class="slide" hidden={i !== 0}>
@@ -59,10 +60,10 @@ const rows = [
                   BABYMONSTER
                 </div>
                 <h1>{i === 0 ? <img src="./demo/title.webp" alt="SHEESH" /> : video.title}</h1>
-                <div class="meta">{video.year}<b>•</b>{video.type}<b>•</b>{video.time}<span>4K</span></div>
+                <div class="meta">{video.year}<b>•</b>{ui.videoTypes[video.type]}<b>•</b>{video.time}<span>4K</span></div>
                 <div class="actions">
-                  <Button href={watch(video)} target="_blank" rel="noopener" title="Ver en YouTube" size="lg">
-                    <Play fill="currentColor" size={20}/>Reproducir
+                  <Button href={watch(video)} target="_blank" rel="noopener" title={ui.watch(video.title)} size="lg">
+                    <Play fill="currentColor" size={20}/>{ui.play}
                   </Button>
                   <Save video={video} />
                 </div>
@@ -72,12 +73,12 @@ const rows = [
         </div>
         <div class="controls">
           <div class="steps">
-            {featured.map((video,i) => <button aria-label={"Mostrar " + video.title} aria-pressed={i===0} data-step={i}></button>)}
+            {featured.map((video,i) => <button aria-label={ui.show(video.title)} aria-pressed={i===0} data-step={i}></button>)}
           </div>
           <div class="arrows">
             <span class="counter"><strong>01</strong> / 0{featured.length}</span>
-            <Button size="icon" variant="outline" aria-label="Anterior" id="prev"><ChevronLeft size={21}/></Button>
-            <Button size="icon" variant="outline" aria-label="Siguiente" id="next"><ChevronRight size={21}/></Button>
+            <Button size="icon" variant="outline" aria-label={ui.previous} id="prev"><ChevronLeft size={21}/></Button>
+            <Button size="icon" variant="outline" aria-label={ui.next} id="next"><ChevronRight size={21}/></Button>
           </div>
         </div>
       </section>
@@ -87,21 +88,21 @@ const rows = [
             <h2><svg viewBox="0 0 24 27" width="24" height="27" fill="currentColor" aria-hidden="true">
               <path d="M1 26L9 2l6-2-9 24zm10 0L19 3l5-3-8 24z" />
             </svg>{row.name}</h2>
-            <button data-browse="Todos los vídeos">Ver todo <ChevronRight size={17} /></button>
+            <button data-browse="all">{ui.viewAll} <ChevronRight size={17} /></button>
           </div>
           <div class="cards">{row.items.map(video => <Card video={video} />)}</div>
         </section>
       )}
     </main>
-    <footer><a href="#inicio"><img src="./baemonflix.svg" alt="BAEMONFLIX" class="logo" /></a>
-      <p>Proyecto de fans no oficial · Imágenes conceptuales generadas con IA</p>
+    <footer><a href="#home"><img src="./baemonflix.svg" alt="BAEMONFLIX" class="logo" /></a>
+      <p>{ui.footer}</p>
     </footer>
     <dialog aria-labelledby="panel-title">
       <div class="panel-head">
         <h2 id="panel-title"></h2>
-        <Button variant="ghost" size="icon" aria-label="Cerrar" id="close"><X size={22}/></Button>
+        <Button variant="ghost" size="icon" aria-label={ui.close} id="close"><X size={22}/></Button>
       </div>
-      <Input type="search" aria-label="Buscar vídeos" placeholder="Busca por título o categoría…" />
+      <Input type="search" aria-label={ui.searchVideos} placeholder={ui.searchPlaceholder} />
       <div class="cards">{videos.map(video => <Card video={video} />)}</div>
       <p id="empty" role="status"></p>
     </dialog>

@@ -47,8 +47,8 @@ nav a::after {
 }
 .tools { margin-left: auto; gap: 19px; }
 .tools i { width: 1px; height: 21px; background: var(--color-input); }
-.tools [data-browse="Mi lista"] { gap: 9px; padding: 10px 0; }
-.tools [data-browse="Mi lista"]:hover { color: #ff8091; }
+.tools [data-browse="saved"] { gap: 9px; padding: 10px 0; }
+.tools [data-browse="saved"]:hover { color: #ff8091; }
 #menu { display: none; }
 
 /* Poster: keep the group clear of the lettering as the viewport grows. */
@@ -222,7 +222,7 @@ dialog input, .panel-head { margin-bottom: 22px; }
   .logo { width: 146px; }
   .tools { gap: 2px; margin-right: -8px; }
   .tools i,.tools span,.counter { display: none; }
-  .tools [data-browse="Mi lista"] { justify-content: center; width: 40px; }
+  .tools [data-browse="saved"] { justify-content: center; width: 40px; }
   .hero { height: calc(65vw + 303px); }
   .art { inset: 40px 0 auto; height: 69vw; mask-image: linear-gradient(0deg, transparent, #000 32%); }
   .art .portrait { mask-image: linear-gradient(180deg,transparent,#000 11%); }

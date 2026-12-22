@@ -1,3 +1,5 @@
+import { ui } from "../i18n";
+
 const slides = document.querySelectorAll<HTMLElement>(".slide");
 const steps = document.querySelectorAll<HTMLButtonElement>("[data-step]");
 let current = 0;
@@ -32,6 +34,8 @@ const title = document.getElementById("panel-title")!;
 const search = panel.querySelector("input")!;
 const results = panel.querySelectorAll<HTMLElement>(".card");
 const empty = document.getElementById("empty")!;
+const panelTitles = { ...ui.categories, search: ui.search, saved: ui.myList, all: ui.allVideos };
+let mode: keyof typeof panelTitles = "all";
 const saved = new Set<string>();
 const storageKey = "baemonflix:saved";
 try {
@@ -42,24 +46,23 @@ try {
 const normalize = (text: string) => text.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
 function filter() {
   let count = 0;
-  const list = title.textContent === "Mi lista";
+  const list = mode === "saved";
   results.forEach(card => {
-    const category = card.dataset.category!;
     const match = list ? saved.has(card.dataset.id!)
-      : search.hidden ? [category, category+"s"].includes(title.textContent!)
+      : search.hidden ? card.dataset.category === mode
       : normalize(card.textContent!).includes(normalize(search.value.trim()));
     card.hidden = !match;
     if (match) count++;
   });
   empty.textContent = count ? "" : list
-    ? "Tu lista está vacía. Usa el botón + para guardar un vídeo."
-    : "No encontramos vídeos con ese nombre.";
+    ? ui.emptyList
+    : ui.noResults;
 }
 document.querySelectorAll<HTMLElement>("[data-browse]").forEach(button => {
   button.onclick = () => {
-    const label = button.dataset.browse!;
-    title.textContent = label;
-    search.hidden = !!nav.contains(button) || label === "Mi lista";
+    mode = button.dataset.browse as keyof typeof panelTitles;
+    title.textContent = panelTitles[mode];
+    search.hidden = mode !== "search" && mode !== "all";
     search.value = "";
     filter();
     panel.showModal();

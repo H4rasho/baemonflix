@@ -1,5 +1,6 @@
 ---
 import {watch, type Video} from "../lib/demo";
+import { ui } from "../i18n";
 import Still from "./Still.astro";
 import Play from "lucide-astro/Play";
 import Save from "./Save.astro";
@@ -7,14 +8,14 @@ interface Props { video: Video }
 const {video} = Astro.props;
 ---
 <article class="card" data-id={video.id} data-category={video.type}>
-  <a href={watch(video)} target="_blank" rel="noopener" title={"Ver " + video.title + " en YouTube"}>
+  <a href={watch(video)} target="_blank" rel="noopener" title={ui.watch(video.title)}>
     <div class="thumb">
       <Still video={video} />
       <span class="play"><Play fill="currentColor" /></span>
       <span class="duration">{video.time}</span>
     </div>
     <h3>{video.title}</h3>
-    <p>{video.type} <span>•</span> {video.year}</p>
+    <p>{ui.videoTypes[video.type]} <span>•</span> {video.year}</p>
   </a>
   <Save video={video} compact />
 </article>
