@@ -2,7 +2,11 @@
 id: 2wA_b6YHjqQ
 title: "SHEESH"
 publishedAt: "2024-04-01"
-youtubeId: 2wA_b6YHjqQ
+source:
+  provider: youtube
+  publisher: babymonster
+  account: BABYMONSTER
+  id: 2wA_b6YHjqQ
 categories:
   - musicVideo
 status: published

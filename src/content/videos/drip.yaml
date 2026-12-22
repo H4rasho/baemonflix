@@ -2,7 +2,11 @@
 id: Zp-Jhuhq0bQ
 title: "DRIP"
 publishedAt: "2024-11-01"
-youtubeId: Zp-Jhuhq0bQ
+source:
+  provider: youtube
+  publisher: babymonster
+  account: BABYMONSTER
+  id: Zp-Jhuhq0bQ
 categories:
   - musicVideo
 status: published

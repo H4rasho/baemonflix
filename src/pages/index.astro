@@ -12,7 +12,7 @@ import Still from "../components/Still.astro";
 import Save from "../components/Save.astro";
 import Card from "../components/Card.astro";
 import { getCategories, getVideos, type Video } from "../lib/catalog";
-import { formatDuration, watch } from "../lib/catalog/presentation";
+import { formatDuration } from "../lib/catalog/presentation";
 import { defaultLocale, ui } from "../i18n";
 import "../styles/global.css";
 
@@ -72,7 +72,13 @@ const rows = [
                   {video.durationSeconds !== undefined && <><b>•</b>{formatDuration(video.durationSeconds)}</>}
                 </div>
                 <div class="actions">
-                  <Button href={watch(video)} target="_blank" rel="noopener" title={ui.watch(video.title)} size="lg">
+                  <Button
+                    href={video.sourceUrl}
+                    target="_blank"
+                    rel="noopener"
+                    aria-label={ui.watch(video.title, ui.providers[video.source.provider])}
+                    size="lg"
+                  >
                     <Play fill="currentColor" size={20}/>{ui.play}
                   </Button>
                   <Save video={video} />

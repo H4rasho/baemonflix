@@ -2,7 +2,11 @@
 id: olDWm2veCrM
 title: "BATTER UP"
 publishedAt: "2023-11-27"
-youtubeId: olDWm2veCrM
+source:
+  provider: youtube
+  publisher: babymonster
+  account: BABYMONSTER
+  id: olDWm2veCrM
 categories:
   - musicVideo
 status: published

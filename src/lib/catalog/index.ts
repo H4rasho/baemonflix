@@ -1,9 +1,11 @@
 import { getCollection, type CollectionEntry } from "astro:content";
+import { getContentProvider } from "../providers";
 
 export type Category = CollectionEntry<"categories">["data"];
 export type CategoryId = Category["id"];
-export type Video = CollectionEntry<"videos">["data"];
-export type { PublicationStatus } from "../../content.config";
+export type Publisher = CollectionEntry<"publishers">["data"];
+export type Video = CollectionEntry<"videos">["data"] & { sourceUrl: string };
+export type { MediaSource, Provider, PublicationStatus } from "../../content.config";
 
 export interface VideoFilters {
   category?: CategoryId;
@@ -37,17 +39,41 @@ export async function getCategories(): Promise<Category[]> {
 }
 
 export async function getVideos(filters?: VideoFilters): Promise<Video[]> {
-  const [entries, categories] = await Promise.all([getCollection("videos"), getCategories()]);
-  const videos = uniqueEntries("videos", entries);
+  const [entries, categories, publisherEntries] = await Promise.all([
+    getCollection("videos"), getCategories(), getCollection("publishers"),
+  ]);
+  uniqueEntries("videos", entries);
   const categoryIds = new Set<string>(categories.map(category => category.id));
+  const publishers = new Map(uniqueEntries("publishers", publisherEntries).map(publisher => [publisher.id, publisher]));
+  const sourceFiles = new Map<string, string>();
 
-  for (const { data: video, filePath } of entries) {
+  const videos = entries.map(({ data: video, id, filePath }): Video => {
+    const file = filePath ?? id;
     for (const id of video.categories) {
       if (!categoryIds.has(id)) {
-        throw new Error(`[videos] ${filePath ?? video.id}: categories references unknown category "${id}"`);
+        throw new Error(`[videos] ${file}: categories references unknown category "${id}"`);
       }
     }
-  }
+
+    const publisher = publishers.get(video.source.publisher);
+    if (!publisher) {
+      throw new Error(`[videos] ${file}: source.publisher references unknown publisher "${video.source.publisher}"`);
+    }
+
+    let source;
+    try {
+      source = getContentProvider(publisher).resolveSource(video.source);
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : String(error);
+      throw new Error(`[videos] ${file}: source: ${reason}`, { cause: error });
+    }
+    const original = sourceFiles.get(source.key);
+    if (original !== undefined) {
+      throw new Error(`[videos] ${file}: source duplicates "${source.url}" (also in ${original})`);
+    }
+    sourceFiles.set(source.key, file);
+    return { ...video, sourceUrl: source.url };
+  });
 
   return videos
     .filter(video => video.status === "published" && (

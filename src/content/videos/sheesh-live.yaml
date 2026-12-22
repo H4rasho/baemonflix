@@ -2,7 +2,11 @@
 id: FpOzMBwjSK0
 title: "SHEESH · It’s Live"
 publishedAt: "2024-04-11"
-youtubeId: FpOzMBwjSK0
+source:
+  provider: youtube
+  publisher: its-live
+  account: itsLiveOfficial
+  id: FpOzMBwjSK0
 categories:
   - live
   - performance

@@ -2,7 +2,11 @@
 id: M8r3x4Re8-I
 title: "LIKE THAT"
 publishedAt: "2024-05-31"
-youtubeId: M8r3x4Re8-I
+source:
+  provider: youtube
+  publisher: babymonster
+  account: BABYMONSTER
+  id: M8r3x4Re8-I
 categories:
   - performance
 status: published

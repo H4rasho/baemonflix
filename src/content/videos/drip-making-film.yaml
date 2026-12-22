@@ -2,7 +2,11 @@
 id: JkGHAcrbnF0
 title: "DRIP · Making Film"
 publishedAt: "2024-11-14"
-youtubeId: JkGHAcrbnF0
+source:
+  provider: youtube
+  publisher: babymonster
+  account: BABYMONSTER
+  id: JkGHAcrbnF0
 categories:
   - behindTheScenes
 status: published

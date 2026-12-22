@@ -2,7 +2,11 @@
 id: eJCHKjt0MPw
 title: "FOREVER"
 publishedAt: "2024-07-01"
-youtubeId: eJCHKjt0MPw
+source:
+  provider: youtube
+  publisher: babymonster
+  account: BABYMONSTER
+  id: eJCHKjt0MPw
 categories:
   - musicVideo
 status: published

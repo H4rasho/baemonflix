@@ -15,7 +15,7 @@ implemented_by:
     version: "6"
     reasoning_effort: "unknown"
 
-last_implementation_at: "2026-12-22T01:27:47Z"
+last_implementation_at: "2026-12-22T10:47:26Z"
 has_completed_all_phases: "false"
 ---
 
@@ -72,15 +72,22 @@ Permitir que una persona publique contenido oficial editando archivos YAML y Mar
 
 **Descripción:** permitir abrir contenido de distintas plataformas desde las tarjetas actuales, con una fuente revisada y un enlace de origen válido.
 
-**Acciones pendientes**
+**Acciones completadas**
 
-- [ ] Crear `publishers` en YAML con el contrato `Publisher`: ID, nombre y cuentas oficiales por plataforma. Registrar solo cuentas verificadas manualmente del grupo, su agencia o medios oficiales. Migrar las referencias de los videos de la fase 1 sin cambiar sus IDs.
-- [ ] Definir `Provider = "youtube" | "instagram" | "tiktok" | "external"` y `MediaSource` con proveedor, referencia al publicador e ID o URL según el proveedor. Distinguir el ID de la ficha del identificador externo. No admitir HTML de terceros.
-- [ ] Implementar en `src/lib/providers/` el contrato `ContentProvider`: `getSourceUrl(source: MediaSource): string`, `getEmbedUrl(source: MediaSource): string | null` y `validateSource(source: MediaSource): boolean`. Validar protocolo HTTPS, dominio y formato según proveedor; para `external`, exigir un origen autorizado. Devolver `null` cuando no haya una integración conocida. Una URL de integración no garantiza disponibilidad.
-- [ ] Sustituir `watch(video)` por el enlace de origen en portada y tarjetas. Retirar `src/lib/demo.ts` cuando no conserve consumidores. Adaptar `ui.watch` y sus llamadas para anunciar el destino correcto en inglés, por ejemplo `Watch {title} on {provider}`, conservando `target="_blank"` y `rel="noopener"`.
-- [ ] Probar una fuente válida por proveedor, una URL incompatible, un publicador inexistente, una cuenta no autorizada y dos enlaces equivalentes al mismo video. Verificar que los errores bloquean el build y que no se descargan reproductores al navegar.
-- [ ] Verificar los cambios mediante typechecking, linting y tests con el comando de verificación del proyecto (consultarlo en AGENTS.md o en la configuración del proyecto). Corregir cualquier problema encontrado.
-- [ ] DETENERSE. Presentar los cambios al usuario para su revisión y sugerir mensajes de commit (o títulos de pull request cuando las fases se implementen mediante pull requests). No continuar con la siguiente fase hasta que el usuario lo solicite explícitamente.
+- [x] Crear `publishers` en YAML con el contrato `Publisher`: ID, nombre y cuentas oficiales por plataforma. Registrar solo cuentas verificadas manualmente del grupo, su agencia o medios oficiales. Migrar las referencias de los videos de la fase 1 sin cambiar sus IDs.
+- [x] Definir `Provider = "youtube" | "instagram" | "tiktok" | "external"` y `MediaSource` con proveedor, referencia al publicador e ID o URL según el proveedor. Distinguir el ID de la ficha del identificador externo. No admitir HTML de terceros.
+- [x] Implementar en `src/lib/providers/` el contrato `ContentProvider`: `getSourceUrl(source: MediaSource): string`, `getEmbedUrl(source: MediaSource): string | null` y `validateSource(source: MediaSource): boolean`. Validar protocolo HTTPS, dominio y formato según proveedor; para `external`, exigir un origen autorizado. Devolver `null` cuando no haya una integración conocida. Una URL de integración no garantiza disponibilidad.
+- [x] Sustituir `watch(video)` por el enlace de origen en portada y tarjetas. Retirar `src/lib/demo.ts` cuando no conserve consumidores. Adaptar `ui.watch` y sus llamadas para anunciar el destino correcto en inglés, por ejemplo `Watch {title} on {provider}`, conservando `target="_blank"` y `rel="noopener"`.
+- [x] Probar una fuente válida por proveedor, una URL incompatible, un publicador inexistente, una cuenta no autorizada y dos enlaces equivalentes al mismo video. Verificar que los errores bloquean el build y que no se descargan reproductores al navegar.
+- [x] Verificar los cambios mediante typechecking, linting y tests con el comando de verificación del proyecto (consultarlo en AGENTS.md o en la configuración del proyecto). Corregir cualquier problema encontrado.
+- [x] DETENERSE. Presentar los cambios al usuario para su revisión y sugerir mensajes de commit (o títulos de pull request cuando las fases se implementen mediante pull requests). No continuar con la siguiente fase hasta que el usuario lo solicite explícitamente.
+
+**Validación realizada**
+
+- Las nueve fichas conservaron sus IDs y sus enlaces de YouTube. Ocho quedaron vinculadas a BABYMONSTER y la actuación de SHEESH al canal de it’s Live. YG Entertainment aporta el origen externo autorizado. Las URLs de YouTube e Instagram requieren la cuenta declarada y su revisión editorial, porque la URL de la publicación carece del nombre de la cuenta.
+- `pnpm build` pasó en el proyecto. En una copia temporal se generaron enlaces para los cuatro proveedores. Se rechazaron HTTP, un puerto no estándar, un dominio y una ruta incompatibles, un publicador inexistente, una cuenta y un origen sin autorización y varios alias duplicados de YouTube e Instagram.
+- Chrome con `pnpm preview` verificó los enlaces y sus nombres accesibles, el carrusel, la categoría, el buscador y un favorito previo tras recargar. La navegación solo solicitó recursos locales.
+- `astro check` pasó con cero diagnósticos en la copia temporal. El repositorio carece de comandos configurados de linting y tests. Los casos anteriores se ejecutaron con fichas aisladas.
 
 ### Fase 3. Biografías, integrantes y eras
 
@@ -148,4 +155,4 @@ Permitir que una persona publique contenido oficial editando archivos YAML y Mar
 
 ## Próximo paso
 
-Revisar la fase 1 y, tras la aprobación explícita, implementar la fase 2 sobre fuentes y publicadores oficiales.
+Revisar la fase 2 y, tras la aprobación explícita, implementar la fase 3 sobre biografías, integrantes y eras.
