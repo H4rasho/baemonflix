@@ -1,11 +1,27 @@
 ---
-import type { Video } from "../lib/demo";
+import type { Video } from "../lib/catalog";
 interface Props { video: Video }
-const { video: { tile } } = Astro.props;
-const position = (tile % 2) * 100 + "% " + Math.floor(tile / 2) * 100 / 3 + "%";
+const { video } = Astro.props;
+// The existing contact sheet is concept art for these videos only.
+const conceptTiles = new Map([
+  ["Zp-Jhuhq0bQ", 0],
+  ["M8r3x4Re8-I", 1],
+  ["eJCHKjt0MPw", 2],
+  ["olDWm2veCrM", 3],
+  ["GsV1i0QHi-o", 4],
+  ["kOanBE5Wg24", 5],
+  ["FpOzMBwjSK0", 6],
+  ["JkGHAcrbnF0", 7],
+]);
+const tile = conceptTiles.get(video.id);
+const poster = video.thumbnail || (video.id === "2wA_b6YHjqQ" ? "./demo/sheesh.webp" : undefined);
+const style = poster
+  ? { backgroundImage: `url(${poster})` }
+  : tile !== undefined
+    ? {
+        backgroundImage: "url(./demo/stills.webp)",
+        backgroundPosition: `${(tile % 2) * 100}% ${Math.floor(tile / 2) * 100 / 3}%`,
+      }
+    : undefined;
 ---
-<span aria-hidden="true" class:list={["still", { portrait: tile < 0 }]}
-  style={tile < 0
-    ? { backgroundImage: "url(./demo/sheesh.webp)" }
-    : { backgroundImage: "url(./demo/stills.webp)", backgroundPosition: position }
-  }></span>
+{style && <span aria-hidden="true" class:list={["still", { portrait: poster }]} style={style}></span>}

@@ -11,15 +11,23 @@ import Input from "../components/ui/Input.astro";
 import Still from "../components/Still.astro";
 import Save from "../components/Save.astro";
 import Card from "../components/Card.astro";
-import { videos, featured, watch } from "../lib/demo";
+import { getCategories, getVideos, type Video } from "../lib/catalog";
+import { formatDuration, watch } from "../lib/catalog/presentation";
 import { defaultLocale, ui } from "../i18n";
 import "../styles/global.css";
 
-const categories = Object.entries(ui.categories);
+const [videos, categories] = await Promise.all([getVideos(), getCategories()]);
+const videosById = new Map(videos.map(video => [video.id, video]));
+// Temporary editorial picks until the homepage selection moves to YAML.
+const selectVideos = (ids: string[]) =>
+  ids.map(id => videosById.get(id)).filter((video): video is Video => video !== undefined);
+const featured = selectVideos(["2wA_b6YHjqQ", "Zp-Jhuhq0bQ", "M8r3x4Re8-I", "eJCHKjt0MPw"]);
+const selected = selectVideos(["Zp-Jhuhq0bQ", "M8r3x4Re8-I", "eJCHKjt0MPw", "olDWm2veCrM"]);
+const highlightedIds = new Set([...featured, ...selected].map(video => video.id));
 const rows = [
-  { name: ui.trending, items: videos.slice(1,5) },
-  { name: ui.more, items: videos.slice(5) },
-];
+  { name: ui.selectedVideos, items: selected },
+  { name: ui.more, items: videos.filter(video => !highlightedIds.has(video.id)) },
+].filter(row => row.items.length > 0);
 ---
 <!doctype html>
 <html lang={defaultLocale}>
@@ -29,14 +37,13 @@ const rows = [
     <title>BAEMONFLIX — BABYMONSTER</title>
     <meta name="description" content={ui.description} />
     <meta name="theme-color" content="#09090b" />
-    <link rel="preload" as="image" href="./demo/sheesh.webp" />
   </head>
   <body>
     <header>
       <a href="#home" aria-label={`Baemonflix · ${ui.home}`}><img src="./baemonflix.svg" alt="BAEMONFLIX" class="logo" /></a>
       <nav id="nav" aria-label={ui.navigation}>
         <a href="#home" aria-current="page">{ui.home}</a>
-        {categories.map(([key, label]) => <button data-browse={key}>{label}</button>)}
+        {categories.map(({ id }) => <button data-browse={id}>{ui.categories[id]}</button>)}
       </nav>
       <div class="tools">
         <Button size="icon" variant="ghost" data-browse="search" aria-label={ui.search}><Search size={22} /></Button>
@@ -47,7 +54,7 @@ const rows = [
     </header>
 
     <main id="home">
-      <section class="hero" aria-label={ui.featured} aria-roledescription={ui.carousel}>
+      {featured.length > 0 && <section class="hero" aria-label={ui.featured} aria-roledescription={ui.carousel}>
         <div aria-live="polite">
           {featured.map((video,i) =>
             <div class="slide" hidden={i !== 0}>
@@ -59,8 +66,11 @@ const rows = [
                   </svg>
                   BABYMONSTER
                 </div>
-                <h1>{i === 0 ? <img src="./demo/title.webp" alt="SHEESH" /> : video.title}</h1>
-                <div class="meta">{video.year}<b>•</b>{ui.videoTypes[video.type]}<b>•</b>{video.time}<span>4K</span></div>
+                <h1>{video.id === "2wA_b6YHjqQ" ? <img src="./demo/title.webp" alt={video.title} /> : video.title}</h1>
+                <div class="meta">
+                  {video.publishedAt.slice(0, 4)}<b>•</b>{ui.videoTypes[video.categories[0]]}
+                  {video.durationSeconds !== undefined && <><b>•</b>{formatDuration(video.durationSeconds)}</>}
+                </div>
                 <div class="actions">
                   <Button href={watch(video)} target="_blank" rel="noopener" title={ui.watch(video.title)} size="lg">
                     <Play fill="currentColor" size={20}/>{ui.play}
@@ -71,17 +81,17 @@ const rows = [
             </div>
           )}
         </div>
-        <div class="controls">
+        {featured.length > 1 && <div class="controls">
           <div class="steps">
             {featured.map((video,i) => <button aria-label={ui.show(video.title)} aria-pressed={i===0} data-step={i}></button>)}
           </div>
           <div class="arrows">
-            <span class="counter"><strong>01</strong> / 0{featured.length}</span>
+            <span class="counter"><strong>01</strong> / {String(featured.length).padStart(2, "0")}</span>
             <Button size="icon" variant="outline" aria-label={ui.previous} id="prev"><ChevronLeft size={21}/></Button>
             <Button size="icon" variant="outline" aria-label={ui.next} id="next"><ChevronRight size={21}/></Button>
           </div>
-        </div>
-      </section>
+        </div>}
+      </section>}
       {rows.map(row =>
         <section class="shelf">
           <div class="shelf-title">

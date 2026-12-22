@@ -2,6 +2,7 @@ import { ui } from "../i18n";
 
 const slides = document.querySelectorAll<HTMLElement>(".slide");
 const steps = document.querySelectorAll<HTMLButtonElement>("[data-step]");
+const counter = document.querySelector(".counter strong");
 let current = 0;
 function show(index: number) {
   current = (index + slides.length) % slides.length;
@@ -9,11 +10,11 @@ function show(index: number) {
     slide.hidden = i !== current;
     steps[i].setAttribute("aria-pressed", String(i === current));
   });
-  document.querySelector(".counter strong")!.textContent = String(current + 1).padStart(2, "0");
+  if (counter) counter.textContent = String(current + 1).padStart(2, "0");
 }
 steps.forEach((step, i) => step.onclick = () => show(i));
-document.getElementById("prev")!.onclick = () => show(current - 1);
-document.getElementById("next")!.onclick = () => show(current + 1);
+document.getElementById("prev")?.addEventListener("click", () => show(current - 1));
+document.getElementById("next")?.addEventListener("click", () => show(current + 1));
 
 const menu = document.getElementById("menu")!;
 const nav = document.querySelector("nav")!;
@@ -44,13 +45,17 @@ try {
 } catch { /* Browsing without storage still supports an in-memory list. */ }
 
 const normalize = (text: string) => text.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
+const categoryLabels = Object.entries(ui.categories);
 function filter() {
   let count = 0;
   const list = mode === "saved";
+  const query = normalize(search.value.trim());
   results.forEach(card => {
+    const categories = card.dataset.categories?.split(" ") ?? [];
     const match = list ? saved.has(card.dataset.id!)
-      : search.hidden ? card.dataset.category === mode
-      : normalize(card.textContent!).includes(normalize(search.value.trim()));
+      : search.hidden ? categories.includes(mode)
+      : normalize(card.textContent ?? "").includes(query) ||
+        categoryLabels.some(([id, label]) => categories.includes(id) && normalize(label).includes(query));
     card.hidden = !match;
     if (match) count++;
   });

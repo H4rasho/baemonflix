@@ -8,6 +8,15 @@ created_by:
     name: "OpenAI GPT"
     version: "unknown"
     reasoning_effort: "unknown"
+implemented_by:
+  tool: "Codex"
+  model:
+    name: "OpenAI GPT"
+    version: "6"
+    reasoning_effort: "unknown"
+
+last_implementation_at: "2026-12-22T01:27:47Z"
+has_completed_all_phases: "false"
 ---
 
 # Gestión de contenido de BAEMONFLIX
@@ -41,16 +50,23 @@ Permitir que una persona publique contenido oficial editando archivos YAML y Mar
 
 **Descripción:** sustituir los datos de demostración por fichas YAML. Como primera prueba, agregar una ficha válida debe bastar para verla en el catálogo de la portada sin editar TypeScript.
 
-**Acciones pendientes**
+**Acciones completadas**
 
-- [ ] Crear las colecciones `videos` y `categories` y sus contratos `Video`, `Category` y `PublicationStatus = "draft" | "published"`. Validar título, ID estable, fecha de publicación, fuente de YouTube, categorías y estado. Admitir duración en segundos y miniatura cuando estén verificadas. No exigir `tile` ni inventar duraciones.
-- [ ] Crear `getVideos(filters?: VideoFilters): Promise<Video[]>`, `getVideoById(id: string): Promise<Video | undefined>` y `getCategories(): Promise<Category[]>`. Admitir filtrado por categoría y ordenar de forma determinista por fecha y luego por ID. Excluir borradores en listas, búsquedas y consultas por ID.
-- [ ] Revisar cada ficha de `src/lib/demo.ts` antes de migrarla. Conservar los IDs de YouTube ya usados por los favoritos. Dejar en borrador los datos sin verificar; usar una selección temporal explícita por ID hasta la fase 6. No convertir el orden de ejemplo en un ranking real.
-- [ ] Migrar `index.astro`, `Card.astro`, `Save.astro` y `Still.astro` al nuevo contrato. Retirar el array, el tipo inferido y `featured` de la demo al sustituir sus consumidores. Mantener los enlaces de YouTube hasta la fase 2. Asociar arte al contenido correcto, no al índice de la diapositiva, y admitir entradas sin miniatura y una portada sin destacados.
-- [ ] Adaptar el filtrado de `landing.ts` para reconocer todas las categorías de una tarjeta por clave exacta, manteniendo la categoría principal visible. Comprobar la navegación, el buscador, el diálogo, el carrusel y el alta y baja de favoritos tras recargar.
-- [ ] Comprobar que una ficha nueva aparece en sus dos categorías, que un borrador no aparece, que un favorito previo sigue guardado y que una referencia inexistente o un ID duplicado impide compilar con un diagnóstico útil.
-- [ ] Verificar los cambios mediante typechecking, linting y tests con el comando de verificación del proyecto (consultarlo en AGENTS.md o en la configuración del proyecto). Corregir cualquier problema encontrado.
-- [ ] DETENERSE. Presentar los cambios al usuario para su revisión y sugerir mensajes de commit (o títulos de pull request cuando las fases se implementen mediante pull requests). No continuar con la siguiente fase hasta que el usuario lo solicite explícitamente.
+- [x] Crear las colecciones `videos` y `categories` y sus contratos `Video`, `Category` y `PublicationStatus = "draft" | "published"`. Validar título, ID estable, fecha de publicación, fuente de YouTube, categorías y estado. Admitir duración en segundos y miniatura cuando estén verificadas. No exigir `tile` ni inventar duraciones.
+- [x] Crear `getVideos(filters?: VideoFilters): Promise<Video[]>`, `getVideoById(id: string): Promise<Video | undefined>` y `getCategories(): Promise<Category[]>`. Admitir filtrado por categoría y ordenar de forma determinista por fecha y luego por ID. Excluir borradores en listas, búsquedas y consultas por ID.
+- [x] Revisar cada ficha de `src/lib/demo.ts` antes de migrarla. Conservar los IDs de YouTube ya usados por los favoritos. Dejar en borrador los datos sin verificar; usar una selección temporal explícita por ID hasta la fase 6. No convertir el orden de ejemplo en un ranking real.
+- [x] Migrar `index.astro`, `Card.astro`, `Save.astro` y `Still.astro` al nuevo contrato. Retirar el array, el tipo inferido y `featured` de la demo al sustituir sus consumidores. Mantener los enlaces de YouTube hasta la fase 2. Asociar arte al contenido correcto, no al índice de la diapositiva, y admitir entradas sin miniatura y una portada sin destacados.
+- [x] Adaptar el filtrado de `landing.ts` para reconocer todas las categorías de una tarjeta por clave exacta, manteniendo la categoría principal visible. Comprobar la navegación, el buscador, el diálogo, el carrusel y el alta y baja de favoritos tras recargar.
+- [x] Comprobar que una ficha nueva aparece en sus dos categorías, que un borrador no aparece, que un favorito previo sigue guardado y que una referencia inexistente o un ID duplicado impide compilar con un diagnóstico útil.
+- [x] Verificar los cambios mediante typechecking, linting y tests con el comando de verificación del proyecto (consultarlo en AGENTS.md o en la configuración del proyecto). Corregir cualquier problema encontrado.
+- [x] DETENERSE. Presentar los cambios al usuario para su revisión y sugerir mensajes de commit (o títulos de pull request cuando las fases se implementen mediante pull requests). No continuar con la siguiente fase hasta que el usuario lo solicite explícitamente.
+
+**Validación realizada**
+
+- Las nueve fichas conservaron sus IDs. Cada YAML registra la fuente consultada para verificar la publicación. La selección temporal y el arte de concepto se vinculan por ID. Las fichas migradas omiten duración y miniatura.
+- `pnpm build` pasó en el proyecto. En una copia temporal, el build rechazó IDs duplicados de videos y categorías, una fecha imposible y referencias a categorías inexistentes. Una ficha publicada apareció en sus dos categorías y un borrador quedó fuera de la portada y de las consultas. Se probaron el orden por fecha e ID y la portada con cero, uno y varios destacados.
+- Chrome con `pnpm preview` verificó el carrusel, la navegación de escritorio y móvil, la búsqueda sin distinguir tildes, el diálogo y la persistencia de favoritos anteriores y nuevos tras recargar. También verificó que quitar un favorito persiste.
+- `astro check` pasó con cero diagnósticos en la copia temporal. El repositorio carece de comandos configurados de linting y tests. Se ejecutaron los casos anteriores con fichas aisladas.
 
 ### Fase 2. Fuentes y publicadores oficiales
 
@@ -132,4 +148,4 @@ Permitir que una persona publique contenido oficial editando archivos YAML y Mar
 
 ## Próximo paso
 
-Implementar únicamente la fase 1 para validar la publicación de videos desde YAML en la portada existente.
+Revisar la fase 1 y, tras la aprobación explícita, implementar la fase 2 sobre fuentes y publicadores oficiales.

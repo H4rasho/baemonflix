@@ -24,7 +24,7 @@ button, a { cursor: pointer; }
 header, nav, .tools, .tools button, .actions, .artist, .meta, .controls, .arrows,
 .steps, .shelf-title, .shelf-title button, h2, footer, .panel-head { display: flex; align-items: center; }
 header {
-  position: absolute;
+  position: relative;
   inset: 0 0 auto;
   z-index: 2;
   height: clamp(74px,6.3vw,106px);
@@ -32,6 +32,7 @@ header {
   font-size: 15px;
   font-weight: 500;
 }
+body:has(.hero) header { position: absolute; }
 .logo { width: clamp(158px,13vw,220px); }
 nav { margin-left: 4vw; gap: clamp(20px,2.4vw,48px); color: #e1dfe2; }
 nav a, nav button { position: relative; padding: 10px 0; }
@@ -110,7 +111,6 @@ h1 {
 h1 img { width: 100%; }
 .meta { gap: 13px; color: #e6e4e6; font-size: clamp(14px,1.06vw,18px); font-weight: 500; }
 .meta b { color: #aba5a8; font-size: 12px; }
-.meta span { font-size: 11px; font-weight: bold; line-height: 16px; padding: 0 4px; border: 1px solid #fff9; border-radius: 4px; }
 .actions { margin-top: clamp(24px,2vw,40px); gap: 13px; }
 .actions [data-slot] { gap: 10px; border-radius: 8px; }
 .actions .save { min-width: 136px; }

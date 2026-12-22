@@ -23,8 +23,12 @@ const variants = cva(
   }
 );
 
-type Props = VariantProps<typeof variants> & (HTMLAttributes<"button"> | HTMLAttributes<"a">);
+type LinkProps = HTMLAttributes<"a"> & { href: HTMLAttributes<"a">["href"] };
+type Props = VariantProps<typeof variants> & (HTMLAttributes<"button"> | LinkProps);
 const { variant, size, class: className, ...props } = Astro.props;
-const Tag = "href" in props ? "a" : "button";
+const classes = cn(variants({ variant, size }), className);
 ---
-<Tag data-slot="button" class={cn(variants({ variant, size }), className)} {...props}><slot /></Tag>
+{"href" in props
+  ? <a data-slot="button" class={classes} {...props}><slot /></a>
+  : <button data-slot="button" class={classes} {...props}><slot /></button>
+}

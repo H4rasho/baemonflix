@@ -22,7 +22,7 @@ export const en = {
   show: (title: string) => `Show ${title}`,
   previous: "Previous",
   next: "Next",
-  trending: "Trending",
+  selectedVideos: "Selected Videos",
   more: "More from BABYMONSTER",
   viewAll: "View all",
   allVideos: "All Videos",
