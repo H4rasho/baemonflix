@@ -18,6 +18,10 @@ export const en = {
   featured: "Featured videos",
   carousel: "carousel",
   play: "Play",
+  playVideo: (title: string) => `Play ${title}`,
+  backToHome: "Back to Home",
+  watchOnYouTube: "Watch on YouTube",
+  youtubePlayer: (title: string) => `YouTube player for ${title}`,
   providers: {
     youtube: "YouTube",
     instagram: "Instagram",

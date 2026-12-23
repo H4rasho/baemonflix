@@ -1,0 +1,64 @@
+---
+import type { GetStaticPaths } from "astro";
+import ArrowLeft from "lucide-astro/ArrowLeft";
+import ExternalLink from "lucide-astro/ExternalLink";
+import PageHead from "../../components/PageHead.astro";
+import Still from "../../components/Still.astro";
+import Button from "../../components/ui/Button.astro";
+import { defaultLocale, ui } from "../../i18n";
+import { getVideos } from "../../lib/catalog";
+import { formatDuration } from "../../lib/catalog/presentation";
+
+export const getStaticPaths = (async () => {
+  const videos = await getVideos();
+  return videos.flatMap(video => video.source.provider === "youtube" && video.embedUrl
+    ? [{ params: { id: video.id }, props: { video, embedUrl: video.embedUrl } }]
+    : []);
+}) satisfies GetStaticPaths;
+
+const { video, embedUrl } = Astro.props;
+const playerUrl = new URL(embedUrl);
+playerUrl.searchParams.set("playsinline", "1");
+---
+<!doctype html>
+<html lang={defaultLocale}>
+  <head>
+    <PageHead title={`${video.title} — BAEMONFLIX`} />
+  </head>
+  <body>
+    <header>
+      <a href="/" aria-label={`Baemonflix · ${ui.home}`}>
+        <img src="/baemonflix.svg" alt="BAEMONFLIX" class="logo" />
+      </a>
+    </header>
+    <main class="mx-auto w-[calc(100%_-_2_*_var(--edge))] max-w-[1120px] pb-12">
+      <a class="mb-4 inline-flex items-center gap-2 text-sm/[1.5] text-muted-foreground hover:text-foreground" href="/">
+        <ArrowLeft size={18} aria-hidden="true" />{ui.backToHome}
+      </a>
+      <div class="relative aspect-video overflow-hidden rounded-[10px] bg-black" transition:name="video-player">
+        <Still video={video} priority />
+        <iframe
+          class="relative block size-full scheme-dark transition-opacity duration-180 ease-out data-[player-pending]:opacity-0 motion-reduce:transition-none"
+          data-youtube-player
+          src={playerUrl.href}
+          title={ui.youtubePlayer(video.title)}
+          allow="encrypted-media; picture-in-picture"
+          referrerpolicy="strict-origin-when-cross-origin"
+          allowfullscreen
+        ></iframe>
+      </div>
+      <div class="mt-5 flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 class="text-[clamp(1.5rem,4vw,2.75rem)] leading-[1.15] font-bold tracking-[-0.04em]">{video.title}</h1>
+          <div class="meta mt-2">
+            {ui.videoTypes[video.categories[0]]}<b>•</b>{video.publishedAt.slice(0, 4)}
+            {video.durationSeconds !== undefined && <><b>•</b>{formatDuration(video.durationSeconds)}</>}
+          </div>
+        </div>
+        <Button href={video.sourceUrl} target="_blank" rel="noopener" variant="outline">
+          {ui.watchOnYouTube}<ExternalLink size={16} aria-hidden="true" />
+        </Button>
+      </div>
+    </main>
+  </body>
+</html>

@@ -1,6 +1,6 @@
 ---
 import type { Video } from "../lib/catalog";
-import { formatDuration } from "../lib/catalog/presentation";
+import { formatDuration, getVideoLink } from "../lib/catalog/presentation";
 import { ui } from "../i18n";
 import Still from "./Still.astro";
 import Play from "lucide-astro/Play";
@@ -8,15 +8,15 @@ import Save from "./Save.astro";
 interface Props { video: Video }
 const { video } = Astro.props;
 const [primaryCategory] = video.categories;
+const link = getVideoLink(video);
 ---
 <article class="card" data-id={video.id} data-categories={video.categories.join(" ")}>
   <a
-    href={video.sourceUrl}
-    target="_blank"
-    rel="noopener"
-    aria-label={ui.watch(video.title, ui.providers[video.source.provider])}
+    {...link}
+    data-video-link={link.target ? undefined : ""}
+    aria-label={link.target ? ui.watch(video.title, ui.providers[video.source.provider]) : ui.playVideo(video.title)}
   >
-    <div class="thumb">
+    <div class="thumb" data-video-preview>
       <Still video={video} />
       <span class="play"><Play fill="currentColor" /></span>
       {video.durationSeconds !== undefined &&

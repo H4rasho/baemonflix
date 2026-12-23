@@ -8,7 +8,7 @@ export type Group = CollectionEntry<"group">["data"] & { biography: string };
 export type Member = CollectionEntry<"members">["data"] & { biography: string };
 export type Era = CollectionEntry<"eras">["data"];
 export type Series = CollectionEntry<"series">["data"];
-export type Video = CollectionEntry<"videos">["data"] & { sourceUrl: string };
+export type Video = CollectionEntry<"videos">["data"] & { sourceUrl: string; embedUrl: string | null };
 export type PhotoGallery = CollectionEntry<"photos">["data"] & { sourceUrl: string };
 export type Playlist = CollectionEntry<"playlists">["data"] & { videos: Video[] };
 export type HomepageConfig = CollectionEntry<"homepage">["data"];
@@ -163,7 +163,7 @@ async function getMediaCatalog() {
   const episodeFiles = new Map<string, string>();
   const sourceFiles = new Map<string, string>();
 
-  function resolveMedia(entry: CollectionEntry<"videos"> | CollectionEntry<"photos">): string {
+  function resolveMedia(entry: CollectionEntry<"videos"> | CollectionEntry<"photos">) {
     const { collection, data } = entry;
     const file = entry.filePath ?? entry.id;
     const location = `[${collection}] ${file}`;
@@ -198,7 +198,7 @@ async function getMediaCatalog() {
       throw new Error(`${location}: source duplicates "${source.url}" (also in ${original})`);
     }
     sourceFiles.set(source.key, location);
-    return source.url;
+    return source;
   }
 
   const videos = videoEntries.map((entry): Video => {
@@ -215,11 +215,12 @@ async function getMediaCatalog() {
       }
       episodeFiles.set(slot, file);
     }
-    return { ...video, sourceUrl: resolveMedia(entry) };
+    const { url, embedUrl } = resolveMedia(entry);
+    return { ...video, sourceUrl: url, embedUrl };
   });
   const photos = photoEntries.map((entry): PhotoGallery => ({
     ...entry.data,
-    sourceUrl: resolveMedia(entry),
+    sourceUrl: resolveMedia(entry).url,
   }));
   return {
     videos: videos.filter(video => video.status === "published"),

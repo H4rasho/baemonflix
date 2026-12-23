@@ -94,7 +94,7 @@ nav a::after {
   gap: 12px;
 }
 .artist svg { color: #ff183a; transform: rotate(-12deg); }
-h1 {
+.copy h1 {
   display: flex;
   align-items: center;
   width: min(35vw,670px);
@@ -186,7 +186,7 @@ dialog input, .panel-head { margin-bottom: 22px; }
   .art { top: 62px; height: 42vw; }
   .art .still { mask-image: linear-gradient(180deg,transparent,black 11%,black 74%,transparent); }
   .copy { transform: translateY(-47%); }
-  h1 { width: 33vw; }
+  .copy h1 { width: 33vw; }
 }
 @media (max-width: 940px) {
   #menu { display: inline-flex; }
@@ -223,10 +223,10 @@ dialog input, .panel-head { margin-bottom: 22px; }
   .art .still { mask-image: linear-gradient(180deg,transparent,#000 11%); }
   .hero::after { background: linear-gradient(180deg,#09090b 0%,#09090bef 40px,transparent 115px),linear-gradient(0deg,#09090b 0%,#09090b 250px,transparent 360px); }
   .copy { top: auto; bottom: 82px; left: 0; width: 100%; transform: none; text-align: center; }
-  .artist,.meta,.actions,h1 { justify-content: center; }
+  .artist,.copy .meta,.actions,.copy h1 { justify-content: center; }
   .artist { font-size: 11px; gap: 9px; }
   .artist svg { width: 24px; }
-  h1 { width: min(70vw,328px); font-size: min(12vw,55px); margin: 6px auto 10px; }
+  .copy h1 { width: min(70vw,328px); font-size: min(12vw,55px); margin: 6px auto 10px; }
   .actions { gap: 10px; margin-top: 18px; }
   .actions [data-slot] { padding: 0 20px; }
   .controls { bottom: 18px; justify-content: center; }
