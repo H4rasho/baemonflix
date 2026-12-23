@@ -17,6 +17,7 @@ Edit one file per entry under [`src/content/`](src/content/). Use `.yaml` or `.y
 
 | Directory | Content |
 | --- | --- |
+| `albums/` | Ordered track lists and optional video links |
 | `videos/` | Videos and series episodes |
 | `categories/` | Category keys and navigation order |
 | `publishers/` | Verified platform accounts and external HTTPS origins |
@@ -36,7 +37,24 @@ Rename the video file from `.yaml` or `.yml` to `.md`, keeping its ID. Wrap the 
 
 The watch page displays the body below the player and metadata. Use any order of paragraphs, links, lists and `##` headings. For lyrics, put each line on its own line and leave a blank line between verses. The video title is already the page heading. Videos without a body can stay in YAML.
 
-For a two-column layout, wrap the main Markdown in `<section>` and place an `<aside>` after it. Leave blank lines around Markdown inside these tags. The sidebar stacks below the main text on small screens. Use a definition list (`<dl>`) for credits and `<ul class="genres">` for genre tags. Bold the current track in the sidebar’s numbered list to highlight it.
+Use optional fields in the YAML metadata for reusable details. No HTML or layout classes are needed.
+
+```yaml
+genres: [K-pop, Hip-hop, EDM]
+credits:
+  - role: composition
+    names: [AiRPLAY, Illjun, Sandra Wikström, G-DRAGON]
+relatedVideos: [JkGHAcrbnF0]
+audioUrl: https://www.youtube.com/watch?v=HkiaLCniIj8
+```
+
+Use role keys from `creditRoles` in `src/i18n/en.ts`. Related videos use published video IDs. Their titles, links and thumbnails come from the catalog.
+
+### Share an album across videos
+
+Create one YAML file per album in [albums/](src/content/albums/). See [DRIP](src/content/albums/drip.yaml). Give it an `id`, a `title` and an ordered `tracks` list. The description and official HTTPS URL are optional.
+
+Each track needs a title. Add its published `videoId` when available. This single reference puts the album on the video page, highlights the current track and links other available videos. Leave the ID out for tracks without a video. A video can appear on multiple albums but only once per album. Album membership is independent of the video's era.
 
 ### Add and publish a video
 

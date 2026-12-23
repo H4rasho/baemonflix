@@ -8,6 +8,8 @@ export type Group = CollectionEntry<"group">["data"] & { biography: string };
 export type Member = CollectionEntry<"members">["data"] & { biography: string };
 export type Era = CollectionEntry<"eras">["data"];
 export type Series = CollectionEntry<"series">["data"];
+type Album = CollectionEntry<"albums">["data"];
+export type WatchAlbum = Omit<Album, "tracks"> & { tracks: { title: string; video?: Video }[] };
 export type Video = CollectionEntry<"videos">["data"] & { bodyEntryId?: string; sourceUrl: string; embedUrl: string | null };
 export type PhotoGallery = CollectionEntry<"photos">["data"] & { sourceUrl: string };
 export type Playlist = CollectionEntry<"playlists">["data"] & { videos: Video[] };
@@ -222,8 +224,19 @@ async function getMediaCatalog() {
     ...entry.data,
     sourceUrl: resolveMedia(entry).url,
   }));
+  const published = videos.filter(video => video.status === "published");
+  const byId = new Map(published.map(video => [video.id, video]));
+  const relatedByVideo = new Map<string, Video[]>();
+  for (const video of videos) {
+    if (!video.relatedVideos) continue;
+    if (video.relatedVideos.includes(video.id)) {
+      throw new Error(`[videos] ${video.id}: a video cannot reference itself as related`);
+    }
+    relatedByVideo.set(video.id, resolveVideoIds(video.relatedVideos, byId, `[videos] ${video.id}.relatedVideos`));
+  }
   return {
-    videos: videos.filter(video => video.status === "published"),
+    videos: published,
+    relatedByVideo,
     photos: photos.filter(photo => photo.status === "published"),
     categoryIds,
     members,
@@ -247,6 +260,35 @@ function filterMedia<T extends Video | PhotoGallery>(
         eras.get(filters.era)?.status === "published" && entry.era === filters.era
       )))
     .sort((a, b) => comparePublishedMedia(a, b, order));
+}
+
+export async function getWatchPages() {
+  const [{ videos, relatedByVideo }, entries] = await Promise.all([getMediaCatalog(), getCollection("albums")]);
+  const byId = new Map(videos.map(video => [video.id, video]));
+  const albumsByVideo = new Map<string, WatchAlbum[]>();
+  for (const { data } of uniqueEntries("albums", entries)) {
+    const album: WatchAlbum = { ...data, tracks: [] };
+    for (const { title, videoId } of data.tracks) {
+      const video = videoId ? byId.get(videoId) : undefined;
+      album.tracks.push({ title, video });
+      if (!videoId) continue;
+      if (!video) {
+        throw new Error(`[albums] ${album.id}: video "${videoId}" is missing or unpublished`);
+      }
+      const albums = albumsByVideo.get(videoId) ?? [];
+      if (albums.includes(album)) {
+        throw new Error(`[albums] ${album.id}: duplicate video "${videoId}"`);
+      }
+      albumsByVideo.set(videoId, [...albums, album]);
+    }
+  }
+
+  return videos.flatMap(video => {
+    if (video.source.provider !== "youtube" || !video.embedUrl) return [];
+    const albums = albumsByVideo.get(video.id) ?? [];
+    const related = relatedByVideo.get(video.id) ?? [];
+    return [{ video, embedUrl: video.embedUrl, albums, related }];
+  });
 }
 
 export async function getVideos(filters?: VideoFilters): Promise<Video[]> {

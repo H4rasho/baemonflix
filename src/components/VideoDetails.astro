@@ -1,0 +1,61 @@
+---
+import { getEntry, render } from "astro:content";
+import { ui } from "../i18n";
+import type { Video } from "../lib/catalog";
+import { getVideoLink } from "../lib/catalog/presentation";
+import Still from "./Still.astro";
+
+interface Props { video: Video; related: Video[] }
+const { video, related } = Astro.props;
+const entry = video.bodyEntryId && await getEntry("videos", video.bodyEntryId);
+const Content = entry ? (await render(entry)).Content : undefined;
+---
+<section class="min-w-0 space-y-4 leading-7 wrap-anywhere text-zinc-300
+  [&_h2]:mt-9 [&_h2]:block! [&_h2]:border-l-4 [&_h2]:border-primary [&_h2]:pl-3 [&_h2]:text-foreground
+  [&_a]:text-foreground [&_a]:underline [&_a]:decoration-ring [&_a]:underline-offset-4 [&_a:hover]:text-ring">
+  {video.genres && (
+    <ul class="flex flex-wrap gap-2">
+      {video.genres.map(genre => (
+        <li class="rounded-full border border-white/15 bg-secondary px-3 py-1 text-sm">{genre}</li>
+      ))}
+    </ul>
+  )}
+  {Content && (
+    <div class="space-y-4 [&>p:first-child]:text-lg/8 [&>p:first-child]:text-foreground
+      [&_h3]:mt-6 [&_h3]:font-bold [&_h3]:text-foreground [&_strong]:text-foreground
+      [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5
+      [&_p]:whitespace-pre-line [&_blockquote]:border-l-2 [&_blockquote]:border-primary
+      [&_blockquote]:pl-4 [&_pre]:overflow-x-auto [&_img]:rounded-xl">
+      <Content />
+    </div>
+  )}
+  {related.length > 0 && (
+    <>
+      <h2>{ui.relatedVideos}</h2>
+      {related.map(item => (
+        <a {...getVideoLink(item)} class="group block">
+          {item.thumbnail && (
+            <div class="relative mb-2 aspect-video overflow-hidden rounded-xl motion-safe:[&_img]:transition-transform motion-safe:group-hover:[&_img]:scale-105">
+              <Still video={item} />
+            </div>
+          )}
+          {item.title}
+        </a>
+      ))}
+    </>
+  )}
+  {video.credits && (
+    <>
+      <h2>{ui.songCredits}</h2>
+      <dl class="text-sm/6">
+        {video.credits.map(({ role, names }) => (
+          <div class="grid gap-x-3 border-t border-white/10 py-3 sm:grid-cols-[9rem_1fr]">
+            <dt class="text-muted-foreground">{ui.creditRoles[role]}</dt>
+            <dd>{names.join(", ")}</dd>
+          </div>
+        ))}
+      </dl>
+    </>
+  )}
+  {video.audioUrl && <a href={video.audioUrl}>{ui.officialAudio}</a>}
+</section>

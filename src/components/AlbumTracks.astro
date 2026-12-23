@@ -1,0 +1,30 @@
+---
+import { ui } from "../i18n";
+import type { WatchAlbum } from "../lib/catalog";
+import { getVideoLink } from "../lib/catalog/presentation";
+
+interface Props {
+  album: WatchAlbum;
+  currentId: string;
+}
+const { album, currentId } = Astro.props;
+---
+<aside class="rounded-2xl border border-white/10 bg-linear-to-b from-[#30151c] via-zinc-900 to-zinc-900 p-6 text-sm/6 wrap-anywhere text-zinc-300">
+  <p class="text-xs font-bold tracking-widest text-ring uppercase">{ui.onAlbum}</p>
+  <h2 class="mt-1 mb-3 text-3xl! text-foreground">
+    {album.url ? <a href={album.url} class="hover:underline">{album.title}</a> : album.title}
+  </h2>
+  {album.description && <p>{album.description}</p>}
+  <ol class="mt-5 list-inside list-[decimal-leading-zero]">
+    {album.tracks.map(({ title, video }) => (
+      <li
+        aria-current={video?.id === currentId ? "page" : undefined}
+        class="border-t border-white/10 py-2.5 pl-2 marker:font-mono marker:text-muted-foreground aria-[current=page]:rounded-lg aria-[current=page]:bg-primary/20 aria-[current=page]:font-bold aria-[current=page]:text-foreground aria-[current=page]:marker:text-ring"
+      >
+        {video && video.id !== currentId
+          ? <a {...getVideoLink(video)} class="underline decoration-ring underline-offset-4 hover:text-ring">{title}</a>
+          : title}
+      </li>
+    ))}
+  </ol>
+</aside>

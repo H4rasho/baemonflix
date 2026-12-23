@@ -135,6 +135,23 @@ const series = defineCollection({
   }).strict(),
 });
 
+const videoIds = z.array(stableId).refine(
+  ids => new Set(ids).size === ids.length,
+  "Do not list the same video twice",
+);
+const text = z.string().trim().min(1);
+const httpsUrl = z.string().refine(url => parseHttpsUrl(url) !== undefined, "Expected an HTTPS URL");
+const albums = defineCollection({
+  loader: catalogFiles("albums"),
+  schema: z.object({
+    id: stableId,
+    title: text,
+    description: text.optional(),
+    url: httpsUrl.optional(),
+    tracks: z.array(z.object({ title: text, videoId: stableId.optional() }).strict()).nonempty(),
+  }).strict(),
+});
+
 const videos = defineCollection({
   loader: catalogFiles("videos", "**/*.{yaml,yml,md}"),
   schema: z.object({
@@ -144,6 +161,16 @@ const videos = defineCollection({
     episode: episodeNumber.optional(),
     durationSeconds: z.number().int().positive().optional(),
     thumbnail: publicImagePath.optional(),
+    genres: z.array(text).nonempty().optional(),
+    credits: z.array(z.object({
+      role: stableId.refine(
+        (role): role is keyof typeof ui.creditRoles => Object.hasOwn(ui.creditRoles, role),
+        "Unknown credit role. Add its label in src/i18n/en.ts.",
+      ),
+      names: z.array(text).nonempty(),
+    }).strict()).nonempty().optional(),
+    audioUrl: httpsUrl.optional(),
+    relatedVideos: videoIds.optional(),
   }).strict().superRefine((video, context) => {
     const fields = ["series", "season", "episode"] as const;
     if (fields.every(field => video[field] === undefined)) return;
@@ -165,10 +192,6 @@ const photos = defineCollection({
   schema: z.object(mediaFields).partial({ categories: true }).strict(),
 });
 
-const videoIds = z.array(stableId).refine(
-  ids => new Set(ids).size === ids.length,
-  "Do not list the same video twice",
-);
 const manualVideos = z.object({ mode: z.literal("videos"), videoIds }).strict();
 const manualPlaylist = z.object({ mode: z.literal("playlist"), playlist: stableId }).strict();
 const automaticVideos = z.object({
@@ -210,6 +233,6 @@ const homepage = defineCollection({
   }).strict(),
 });
 
-export const collections = { categories, publishers, group, members, eras, series, videos, photos, playlists, homepage };
+export const collections = { albums, categories, publishers, group, members, eras, series, videos, photos, playlists, homepage };
 export type PublicationStatus = z.infer<typeof publicationStatus>;
 export type SeriesStatus = z.infer<typeof seriesStatus>;

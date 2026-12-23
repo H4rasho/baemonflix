@@ -1,25 +1,23 @@
 ---
 import type { GetStaticPaths } from "astro";
-import { getEntry, render } from "astro:content";
 import ArrowLeft from "lucide-astro/ArrowLeft";
 import ExternalLink from "lucide-astro/ExternalLink";
 import PageHead from "../../components/PageHead.astro";
 import Still from "../../components/Still.astro";
 import Button from "../../components/ui/Button.astro";
 import { defaultLocale, ui } from "../../i18n";
-import { getVideos } from "../../lib/catalog";
+import VideoDetails from "../../components/VideoDetails.astro";
+import AlbumTracks from "../../components/AlbumTracks.astro";
+import { getWatchPages } from "../../lib/catalog";
 import { formatDuration } from "../../lib/catalog/presentation";
 
 export const getStaticPaths = (async () => {
-  const videos = await getVideos();
-  return videos.flatMap(video => video.source.provider === "youtube" && video.embedUrl
-    ? [{ params: { id: video.id }, props: { video, embedUrl: video.embedUrl } }]
-    : []);
+  const pages = await getWatchPages();
+  return pages.map(props => ({ params: { id: props.video.id }, props }));
 }) satisfies GetStaticPaths;
 
-const { video, embedUrl } = Astro.props;
-const entry = video.bodyEntryId && await getEntry("videos", video.bodyEntryId);
-const Content = entry ? (await render(entry)).Content : undefined;
+const { video, embedUrl, albums, related } = Astro.props;
+const hasDetails = video.bodyEntryId || video.genres || video.credits || video.audioUrl || related.length > 0;
 const playerUrl = new URL(embedUrl);
 playerUrl.searchParams.set("playsinline", "1");
 ---
@@ -62,34 +60,17 @@ playerUrl.searchParams.set("playsinline", "1");
           {ui.watchOnYouTube}<ExternalLink size={16} aria-hidden="true" />
         </Button>
       </div>
-      {Content && (
-        <article class="mt-7 border-t border-white/10 pt-7">
-          <div class="max-w-[72ch] space-y-4 leading-7 wrap-anywhere text-zinc-300
-            has-[>aside]:max-w-none lg:has-[>aside]:grid lg:has-[>aside]:grid-cols-[1.8fr_1fr] lg:gap-14
-            [&>section]:min-w-0 [&>section]:space-y-4 [&>section>p:first-of-type]:text-lg/8 [&>section>p:first-of-type]:text-foreground
-            [&_h2]:mt-9 [&_h2]:block! [&_h2]:text-foreground [&_h2]:border-l-4 [&_h2]:border-primary [&_h2]:pl-3
-            [&_h3]:mt-6 [&_h3]:font-bold [&_h3]:text-foreground [&_strong]:text-foreground
-            [&_a]:text-foreground [&_a]:underline [&_a]:decoration-ring [&_a]:underline-offset-4 [&_a:hover]:text-ring
-            [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5
-            [&_p]:whitespace-pre-line [&_blockquote]:border-l-2 [&_blockquote]:border-primary
-            [&_blockquote]:pl-4 [&_pre]:overflow-x-auto [&>*:first-child]:mt-0
-            [&_a:has(img)]:block [&_a:has(img)]:overflow-hidden [&_a:has(img)]:rounded-xl
-            [&_a_img]:w-full motion-safe:[&_a_img]:transition-transform motion-safe:[&_a:hover_img]:scale-105
-            [&_ul.genres]:flex [&_ul.genres]:flex-wrap [&_ul.genres]:gap-2 [&_ul.genres]:list-none [&_ul.genres]:p-0
-            [&_.genres_li]:rounded-full [&_.genres_li]:border [&_.genres_li]:border-white/15 [&_.genres_li]:bg-secondary [&_.genres_li]:px-3 [&_.genres_li]:py-1 [&_.genres_li]:text-sm
-            [&_dl]:grid sm:[&_dl]:grid-cols-[9rem_1fr] [&_dl]:gap-x-3 [&_dl]:text-sm/6
-            [&_dt]:pt-3 [&_dt]:text-muted-foreground [&_dt]:border-t [&_dt]:border-white/10
-            [&_dd]:pb-3 sm:[&_dd]:border-t sm:[&_dd]:border-white/10 sm:[&_dd]:pt-3
-            [&>aside]:self-start [&>aside]:rounded-2xl [&>aside]:border [&>aside]:border-white/10
-            [&>aside]:bg-linear-to-b [&>aside]:from-[#30151c] [&>aside]:via-zinc-900 [&>aside]:to-zinc-900 [&>aside]:p-6 [&>aside]:text-sm/6
-            [&>aside>h2]:mt-0 [&>aside>h2]:border-0 [&>aside>h2]:p-0 [&>aside>h2]:text-xs! [&>aside>h2]:tracking-widest! [&>aside>h2]:text-ring [&>aside>h2]:uppercase
-            [&>aside>h3]:mt-1 [&>aside>h3]:mb-3 [&>aside>h3]:text-3xl [&>aside>h3]:tracking-tight
-            [&>aside>ol]:mt-5 [&>aside>ol]:list-[decimal-leading-zero] [&>aside>ol]:pl-0
-            [&>aside>ol>li]:list-inside [&>aside>ol>li]:border-t [&>aside>ol>li]:border-white/10 [&>aside>ol>li]:py-2.5
-            [&>aside>ol>li]:pl-2 [&>aside>ol>li]:marker:font-mono [&>aside>ol>li]:marker:text-muted-foreground
-            [&>aside>ol>li:has(strong)]:rounded-lg [&>aside>ol>li:has(strong)]:bg-primary/20 [&>aside>ol>li:has(strong)]:marker:text-ring">
-            <Content />
-          </div>
+      {(hasDetails || albums.length > 0) && (
+        <article class:list={[
+          "mt-7 grid gap-8 border-t border-white/10 pt-7",
+          hasDetails && albums.length > 0 ? "lg:grid-cols-[1.8fr_1fr] lg:gap-14" : "max-w-[72ch]",
+        ]}>
+          {hasDetails && <VideoDetails video={video} related={related} />}
+          {albums.length > 0 && (
+            <div class="min-w-0 space-y-6">
+              {albums.map(album => <AlbumTracks album={album} currentId={video.id} />)}
+            </div>
+          )}
         </article>
       )}
     </main>
