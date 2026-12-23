@@ -78,7 +78,7 @@ function uniqueEntries<T extends { data: { id: string }; id: string; filePath?: 
 function biography(entry: CollectionEntry<"group"> | CollectionEntry<"members">): string {
   const body = entry.body?.trim();
   if (!body) {
-    throw new Error(`[${entry.collection}] ${entry.filePath ?? entry.id}: expected a Markdown biography`);
+    throw new Error(`[${entry.collection}] ${entry.filePath ?? entry.id}: body must contain a Markdown biography`);
   }
   return body;
 }
@@ -91,19 +91,20 @@ export async function getCategories(): Promise<Category[]> {
 
 export async function getGroup(): Promise<Group> {
   const published = uniqueEntries("group", await getCollection("group"))
-    .filter(entry => entry.data.status === "published");
-  const [entry] = published;
-  if (!entry || published.length > 1) {
-    const ids = published.map(entry => entry.data.id).sort(compareId).join(", ");
-    throw new Error(`[group] expected exactly one published profile, found ${published.length}${ids ? `: ${ids}` : ""}`);
+    .map(entry => ({ ...entry.data, biography: biography(entry) }))
+    .filter(group => group.status === "published");
+  const [group] = published;
+  if (!group || published.length > 1) {
+    const ids = published.map(group => group.id).sort(compareId).join(", ");
+    throw new Error(`[group] src/content/group: status must be published on exactly one profile, found ${published.length}${ids ? `: ${ids}` : ""}`);
   }
-  return { ...entry.data, biography: biography(entry) };
+  return group;
 }
 
 export async function getMembers(): Promise<Member[]> {
   return uniqueEntries("members", await getCollection("members"))
-    .filter(entry => entry.data.status === "published")
     .map(entry => ({ ...entry.data, biography: biography(entry) }))
+    .filter(member => member.status === "published")
     .sort((a, b) => compareId(a.id, b.id));
 }
 
@@ -196,7 +197,7 @@ async function getMediaCatalog() {
     if (original !== undefined) {
       throw new Error(`${location}: source duplicates "${source.url}" (also in ${original})`);
     }
-    sourceFiles.set(source.key, file);
+    sourceFiles.set(source.key, location);
     return source.url;
   }
 
@@ -210,7 +211,7 @@ async function getMediaCatalog() {
       const slot = `${video.series}/${video.season}/${video.episode}`;
       const original = episodeFiles.get(slot);
       if (original !== undefined) {
-        throw new Error(`[videos] ${file}: duplicate episode ${video.episode} in season ${video.season} of series "${video.series}" (also in ${original})`);
+        throw new Error(`[videos] ${file}: episode duplicates season ${video.season}, episode ${video.episode} of series "${video.series}" (also in ${original})`);
       }
       episodeFiles.set(slot, file);
     }
@@ -290,7 +291,7 @@ export async function getHomepage(): Promise<Homepage> {
   const [entry] = uniqueEntries("homepage", entries);
   if (!entry || entries.length !== 1) {
     const files = entries.map(({ filePath, id }) => filePath ?? id).sort(compareId).join(", ");
-    throw new Error(`[homepage] expected exactly one configuration, found ${entries.length}${files ? `: ${files}` : ""}`);
+    throw new Error(`[homepage] src/content/homepage: expected exactly one configuration, found ${entries.length}${files ? `: ${files}` : ""}`);
   }
 
   const location = `[homepage] ${entry.filePath ?? entry.id}:`;
@@ -340,6 +341,14 @@ export async function getHomepage(): Promise<Homepage> {
   }).filter(section => section.videos.length > 0);
 
   return { featured, sections, videos: filterMedia(catalog.videos, catalog) };
+}
+
+export async function getLandingCatalog(): Promise<{ homepage: Homepage; categories: Category[] }> {
+  // The prerender checks the full catalog, including profiles without public pages.
+  const [homepage, categories] = await Promise.all([
+    getHomepage(), getCategories(), getGroup(), getMembers(),
+  ]);
+  return { homepage, categories };
 }
 
 async function getSeriesEpisodes(id: string): Promise<{ series: Series; episodes: Episode[] } | undefined> {

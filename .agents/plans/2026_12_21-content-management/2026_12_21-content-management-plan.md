@@ -15,8 +15,8 @@ implemented_by:
     version: "6"
     reasoning_effort: "unknown"
 
-last_implementation_at: "2026-12-23T00:42:50Z"
-has_completed_all_phases: "false"
+last_implementation_at: "2026-12-23T00:54:39Z"
+has_completed_all_phases: "true"
 ---
 
 # Gestión de contenido de BAEMONFLIX
@@ -172,15 +172,23 @@ Permitir que una persona publique contenido oficial editando archivos YAML y Mar
 
 **Descripción:** comprobar el catálogo completo en cada compilación y permitir que otra persona publique una ficha siguiendo únicamente la documentación del repositorio.
 
-**Acciones pendientes**
+**Acciones completadas**
 
-- [ ] Consolidar las comprobaciones de las fases anteriores en la compilación estática, incluidas las colecciones todavía no consumidas por páginas. Validar esquemas, IDs, referencias, fuentes normalizadas, publicadores, episodios, playlists y portada. Revisar los IDs antes de que una entrada pueda sobrescribir silenciosamente otra. Identificar colección, archivo o ID, campo y motivo en cada error.
-- [ ] Repetir los casos válidos e inválidos por colección con datos aislados. Comprobar además que ningún borrador llegue a los resultados publicados, que dos alias de la misma fuente se detecten y que un cambio de carpeta no rompa favoritos ni referencias. Retirar los datos de prueba antes de la verificación final.
-- [ ] Actualizar `README.md` en inglés con la estructura real, plantillas mínimas de YAML y Markdown, IDs estables, fechas, fuentes oficiales, revisión manual de cuentas, alta de categorías y traducciones, paso de borrador a publicado, orden de portada y recuperación ante un error del build. Sustituir las instrucciones obsoletas de la demo.
-- [ ] Seguir la guía para agregar un video, vincularlo a una serie, incorporarlo a una playlist y localizarlo en la portada. Verificar que el HTML generado no incluya borradores, reproductores externos precargados ni una segunda copia serializada del catálogo. Registrar el resultado y las limitaciones de la búsqueda actual sin rediseñarla.
-- [ ] Verificar los cambios mediante typechecking, linting y tests con el comando de verificación del proyecto (consultarlo en AGENTS.md o en la configuración del proyecto). Corregir cualquier problema encontrado.
-- [ ] DETENERSE. Presentar los cambios al usuario para su revisión y sugerir mensajes de commit (o títulos de pull request cuando las fases se implementen mediante pull requests). No continuar con la siguiente fase hasta que el usuario lo solicite explícitamente.
+- [x] Consolidar las comprobaciones de las fases anteriores en la compilación estática, incluidas las colecciones todavía no consumidas por páginas. Validar esquemas, IDs, referencias, fuentes normalizadas, publicadores, episodios, playlists y portada. Revisar los IDs antes de que una entrada pueda sobrescribir silenciosamente otra. Identificar colección, archivo o ID, campo y motivo en cada error.
+- [x] Repetir los casos válidos e inválidos por colección con datos aislados. Comprobar además que ningún borrador llegue a los resultados publicados, que dos alias de la misma fuente se detecten y que un cambio de carpeta no rompa favoritos ni referencias. Retirar los datos de prueba antes de la verificación final.
+- [x] Actualizar `README.md` en inglés con la estructura real, plantillas mínimas de YAML y Markdown, IDs estables, fechas, fuentes oficiales, revisión manual de cuentas, alta de categorías y traducciones, paso de borrador a publicado, orden de portada y recuperación ante un error del build. Sustituir las instrucciones obsoletas de la demo.
+- [x] Seguir la guía para agregar un video, vincularlo a una serie, incorporarlo a una playlist y localizarlo en la portada. Verificar que el HTML generado no incluya borradores, reproductores externos precargados ni una segunda copia serializada del catálogo. Registrar el resultado y las limitaciones de la búsqueda actual sin rediseñarla.
+- [x] Verificar los cambios mediante typechecking, linting y tests con el comando de verificación del proyecto (consultarlo en AGENTS.md o en la configuración del proyecto). Corregir cualquier problema encontrado.
+- [x] DETENERSE. Presentar los cambios al usuario para su revisión y sugerir mensajes de commit (o títulos de pull request cuando las fases se implementen mediante pull requests). No continuar con la siguiente fase hasta que el usuario lo solicite explícitamente.
+
+**Validación realizada**
+
+- La generación estática comprueba los diez esquemas y las relaciones del catálogo, incluidas las biografías sin una página pública. El cargador usa la ruta de cada archivo como clave interna y relee la colección desde el disco. Así detecta IDs editoriales duplicados y evita que una compilación reutilice fichas tras retirar el último archivo de una colección.
+- En una copia aislada, cada colección rechazó datos fuera del esquema e IDs repetidos en carpetas distintas. Se comprobaron perfiles sin biografía, ausencia o multiplicidad del perfil publicado, ausencia de configuración de portada, referencias rotas, cuentas no autorizadas, episodios duplicados y alias de YouTube dentro de videos y entre videos y fotos.
+- La guía permitió crear un episodio en borrador, asignarlo a una serie y publicarlo en una playlist. Las consultas excluyeron borradores y mover la ficha conservó las referencias y el ID de favoritos. El HTML no incluyó los borradores ni reproductores externos y el JavaScript no incluyó una copia serializada del catálogo.
+- Chrome con `pnpm preview` verificó la fila, el enlace original, la búsqueda sin distinguir mayúsculas ni tildes y el favorito tras recargar. La vista previa solo solicitó recursos locales. El buscador actual cubre el texto de las tarjetas de video y las etiquetas de categoría.
+- Pasaron `pnpm build` y `astro check`, este último en la copia aislada y con cero diagnósticos. Tras retirar las fichas de prueba, la compilación recuperó el marcado HTML de referencia. El repositorio carece de comandos configurados de linting y tests.
 
 ## Próximo paso
 
-Revisar la fase 6 y, tras la aprobación explícita, implementar la fase 7 sobre la integridad del catálogo y la guía editorial.
+Revisar la fase 7. El plan queda implementado en su totalidad.

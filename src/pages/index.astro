@@ -11,12 +11,12 @@ import Input from "../components/ui/Input.astro";
 import Still from "../components/Still.astro";
 import Save from "../components/Save.astro";
 import Card from "../components/Card.astro";
-import { getCategories, getHomepage } from "../lib/catalog";
+import { getLandingCatalog } from "../lib/catalog";
 import { formatDuration } from "../lib/catalog/presentation";
 import { defaultLocale, ui } from "../i18n";
 import "../styles/global.css";
 
-const [{ featured, sections, videos }, categories] = await Promise.all([getHomepage(), getCategories()]);
+const { homepage: { featured, sections, videos }, categories } = await getLandingCatalog();
 ---
 <!doctype html>
 <html lang={defaultLocale}>

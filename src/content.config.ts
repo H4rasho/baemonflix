@@ -1,9 +1,26 @@
 import { defineCollection, z } from "astro:content";
-import { glob } from "astro/loaders";
+import { glob, type Loader } from "astro/loaders";
 import { ui } from "./i18n";
 import { isHttpsOrigin, parseHttpsUrl } from "./lib/providers/urls";
 
-const stableId = z.string().regex(/^[A-Za-z0-9_-]+$/);
+function catalogFiles(collection: string, pattern = "**/*.{yaml,yml}"): Loader {
+  const loader = glob({
+    base: `./src/content/${collection}`,
+    pattern,
+    // Preserve every file for duplicate checks on the editorial ID.
+    generateId: ({ entry }) => entry,
+  });
+  return {
+    name: loader.name,
+    async load(context) {
+      // Astro's glob loader leaves cached entries intact when no files match.
+      context.store.clear();
+      await loader.load(context);
+    },
+  };
+}
+
+const stableId = z.string().regex(/^[A-Za-z0-9_-]+$/, "Use letters, digits, hyphens, or underscores");
 const publicationStatus = z.enum(["draft", "published"]);
 const seriesStatus = z.enum(["ongoing", "completed"]);
 const publicImagePath = z.string().regex(
@@ -58,11 +75,7 @@ const mediaFields = {
 };
 
 const categories = defineCollection({
-  loader: glob({
-    base: "./src/content/categories",
-    pattern: "**/*.{yaml,yml}",
-    generateId: ({ entry }) => entry,
-  }),
+  loader: catalogFiles("categories"),
   schema: z.object({
     id: categoryId,
     order: z.number().int().nonnegative(),
@@ -70,11 +83,7 @@ const categories = defineCollection({
 });
 
 const publishers = defineCollection({
-  loader: glob({
-    base: "./src/content/publishers",
-    pattern: "**/*.{yaml,yml}",
-    generateId: ({ entry }) => entry,
-  }),
+  loader: catalogFiles("publishers"),
   schema: z.object({
     id: stableId,
     name: z.string().trim().min(1),
@@ -88,11 +97,7 @@ const publishers = defineCollection({
 });
 
 const group = defineCollection({
-  loader: glob({
-    base: "./src/content/group",
-    pattern: "**/*.md",
-    generateId: ({ entry }) => entry,
-  }),
+  loader: catalogFiles("group", "**/*.md"),
   schema: z.object({
     ...editorialFields,
     debutedAt: z.string().date(),
@@ -100,20 +105,12 @@ const group = defineCollection({
 });
 
 const members = defineCollection({
-  loader: glob({
-    base: "./src/content/members",
-    pattern: "**/*.md",
-    generateId: ({ entry }) => entry,
-  }),
+  loader: catalogFiles("members", "**/*.md"),
   schema: z.object(editorialFields).strict(),
 });
 
 const eras = defineCollection({
-  loader: glob({
-    base: "./src/content/eras",
-    pattern: "**/*.{yaml,yml}",
-    generateId: ({ entry }) => entry,
-  }),
+  loader: catalogFiles("eras"),
   schema: z.object({
     ...editorialFields,
     startedAt: z.string().date(),
@@ -121,11 +118,7 @@ const eras = defineCollection({
 });
 
 const series = defineCollection({
-  loader: glob({
-    base: "./src/content/series",
-    pattern: "**/*.{yaml,yml}",
-    generateId: ({ entry }) => entry,
-  }),
+  loader: catalogFiles("series"),
   schema: z.object({
     id: stableId,
     title: z.string().trim().min(1),
@@ -143,12 +136,7 @@ const series = defineCollection({
 });
 
 const videos = defineCollection({
-  loader: glob({
-    base: "./src/content/videos",
-    pattern: "**/*.{yaml,yml}",
-    // Keep every file in Astro's store so duplicate editorial IDs can be diagnosed.
-    generateId: ({ entry }) => entry,
-  }),
+  loader: catalogFiles("videos"),
   schema: z.object({
     ...mediaFields,
     series: stableId.optional(),
@@ -173,11 +161,7 @@ const videos = defineCollection({
 });
 
 const photos = defineCollection({
-  loader: glob({
-    base: "./src/content/photos",
-    pattern: "**/*.{yaml,yml}",
-    generateId: ({ entry }) => entry,
-  }),
+  loader: catalogFiles("photos"),
   schema: z.object(mediaFields).partial({ categories: true }).strict(),
 });
 
@@ -204,11 +188,7 @@ const sectionKey = stableId.refine(
 );
 
 const playlists = defineCollection({
-  loader: glob({
-    base: "./src/content/playlists",
-    pattern: "**/*.{yaml,yml}",
-    generateId: ({ entry }) => entry,
-  }),
+  loader: catalogFiles("playlists"),
   schema: z.object({
     id: stableId,
     videoIds: videoIds.refine(ids => ids.length > 0, "Provide at least one video"),
@@ -216,11 +196,7 @@ const playlists = defineCollection({
 });
 
 const homepage = defineCollection({
-  loader: glob({
-    base: "./src/content/homepage",
-    pattern: "**/*.{yaml,yml}",
-    generateId: ({ entry }) => entry,
-  }),
+  loader: catalogFiles("homepage"),
   schema: z.object({
     id: stableId,
     featured: z.discriminatedUnion("mode", [manualVideos, manualPlaylist]),
