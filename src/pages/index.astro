@@ -11,23 +11,12 @@ import Input from "../components/ui/Input.astro";
 import Still from "../components/Still.astro";
 import Save from "../components/Save.astro";
 import Card from "../components/Card.astro";
-import { getCategories, getVideos, type Video } from "../lib/catalog";
+import { getCategories, getHomepage } from "../lib/catalog";
 import { formatDuration } from "../lib/catalog/presentation";
 import { defaultLocale, ui } from "../i18n";
 import "../styles/global.css";
 
-const [videos, categories] = await Promise.all([getVideos(), getCategories()]);
-const videosById = new Map(videos.map(video => [video.id, video]));
-// Temporary editorial picks until the homepage selection moves to YAML.
-const selectVideos = (ids: string[]) =>
-  ids.map(id => videosById.get(id)).filter((video): video is Video => video !== undefined);
-const featured = selectVideos(["2wA_b6YHjqQ", "Zp-Jhuhq0bQ", "M8r3x4Re8-I", "eJCHKjt0MPw"]);
-const selected = selectVideos(["Zp-Jhuhq0bQ", "M8r3x4Re8-I", "eJCHKjt0MPw", "olDWm2veCrM"]);
-const highlightedIds = new Set([...featured, ...selected].map(video => video.id));
-const rows = [
-  { name: ui.selectedVideos, items: selected },
-  { name: ui.more, items: videos.filter(video => !highlightedIds.has(video.id)) },
-].filter(row => row.items.length > 0);
+const [{ featured, sections, videos }, categories] = await Promise.all([getHomepage(), getCategories()]);
 ---
 <!doctype html>
 <html lang={defaultLocale}>
@@ -98,15 +87,15 @@ const rows = [
           </div>
         </div>}
       </section>}
-      {rows.map(row =>
+      {sections.map(section =>
         <section class="shelf">
           <div class="shelf-title">
             <h2><svg viewBox="0 0 24 27" width="24" height="27" fill="currentColor" aria-hidden="true">
               <path d="M1 26L9 2l6-2-9 24zm10 0L19 3l5-3-8 24z" />
-            </svg>{row.name}</h2>
+            </svg>{ui.homepageSections[section.key]}</h2>
             <button data-browse="all">{ui.viewAll} <ChevronRight size={17} /></button>
           </div>
-          <div class="cards">{row.items.map(video => <Card video={video} />)}</div>
+          <div class="cards">{section.videos.map(video => <Card video={video} />)}</div>
         </section>
       )}
     </main>

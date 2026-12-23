@@ -1,0 +1,18 @@
+id: main
+featured:
+  mode: videos
+  videoIds:
+    - 2wA_b6YHjqQ
+    - Zp-Jhuhq0bQ
+    - M8r3x4Re8-I
+    - eJCHKjt0MPw
+sections:
+  - key: selectedVideos
+    selection:
+      mode: playlist
+      playlist: selected-videos
+  - key: more
+    selection:
+      mode: automatic
+      order: newest
+      excludeEditorialPicks: true

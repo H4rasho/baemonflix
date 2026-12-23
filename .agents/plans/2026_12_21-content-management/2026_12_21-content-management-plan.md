@@ -15,7 +15,7 @@ implemented_by:
     version: "6"
     reasoning_effort: "unknown"
 
-last_implementation_at: "2026-12-23T00:34:04Z"
+last_implementation_at: "2026-12-23T00:42:50Z"
 has_completed_all_phases: "false"
 ---
 
@@ -151,14 +151,22 @@ Permitir que una persona publique contenido oficial editando archivos YAML y Mar
 
 **Descripción:** permitir cambiar los destacados, las filas y su orden desde YAML sin modificar el diseño de la portada.
 
-**Acciones pendientes**
+**Acciones completadas**
 
-- [ ] Crear `playlists` y `homepage` en YAML con los contratos `Playlist` y `HomepageConfig`. Definir listas ordenadas de IDs de videos, destacados y secciones con claves estables. Distinguir selección manual por IDs o playlist y selección automática por filtros, orden y límite. No usar etiquetas traducidas como claves.
-- [ ] Implementar `getPlaylistById(id: string): Promise<Playlist | undefined>` y `getHomepage(): Promise<Homepage>`. Resolver referencias a videos publicados, respetar el orden manual y aplicar desempate por ID en filas automáticas. Rechazar referencias explícitas inexistentes o no publicadas, modos contradictorios y límites inválidos.
-- [ ] Sustituir la selección temporal de `index.astro` por `getHomepage()`. Mantener los textos de las filas en `src/i18n/en.ts`. Omitir filas automáticas vacías y adaptar los controles al número real de destacados, incluidos cero y uno. No presentar una selección manual como una métrica de reproducciones.
-- [ ] Verificar que cambiar el primer destacado cambia también su imagen, título, enlace y favorito; que una publicación nueva entra en una fila automática sin alterar las manuales; y que las playlists conservan su orden. Comparar el diseño en escritorio y móvil con la portada de referencia.
-- [ ] Verificar los cambios mediante typechecking, linting y tests con el comando de verificación del proyecto (consultarlo en AGENTS.md o en la configuración del proyecto). Corregir cualquier problema encontrado.
-- [ ] DETENERSE. Presentar los cambios al usuario para su revisión y sugerir mensajes de commit (o títulos de pull request cuando las fases se implementen mediante pull requests). No continuar con la siguiente fase hasta que el usuario lo solicite explícitamente.
+- [x] Crear `playlists` y `homepage` en YAML con los contratos `Playlist` y `HomepageConfig`. Definir listas ordenadas de IDs de videos, destacados y secciones con claves estables. Distinguir selección manual por IDs o playlist y selección automática por filtros, orden y límite. No usar etiquetas traducidas como claves.
+- [x] Implementar `getPlaylistById(id: string): Promise<Playlist | undefined>` y `getHomepage(): Promise<Homepage>`. Resolver referencias a videos publicados, respetar el orden manual y aplicar desempate por ID en filas automáticas. Rechazar referencias explícitas inexistentes o no publicadas, modos contradictorios y límites inválidos.
+- [x] Sustituir la selección temporal de `index.astro` por `getHomepage()`. Mantener los textos de las filas en `src/i18n/en.ts`. Omitir filas automáticas vacías y adaptar los controles al número real de destacados, incluidos cero y uno. No presentar una selección manual como una métrica de reproducciones.
+- [x] Verificar que cambiar el primer destacado cambia también su imagen, título, enlace y favorito; que una publicación nueva entra en una fila automática sin alterar las manuales; y que las playlists conservan su orden. Comparar el diseño en escritorio y móvil con la portada de referencia.
+- [x] Verificar los cambios mediante typechecking, linting y tests con el comando de verificación del proyecto (consultarlo en AGENTS.md o en la configuración del proyecto). Corregir cualquier problema encontrado.
+- [x] DETENERSE. Presentar los cambios al usuario para su revisión y sugerir mensajes de commit (o títulos de pull request cuando las fases se implementen mediante pull requests). No continuar con la siguiente fase hasta que el usuario lo solicite explícitamente.
+
+**Validación realizada**
+
+- La portada toma sus destacados y secciones de YAML. La fila de selección conserva el orden manual de la playlist y la fila automática excluye los destacados y las selecciones manuales.
+- Una copia aislada comprobó que dos videos publicados entran en la fila automática y preservan el orden manual. También verificó los filtros, el límite, ambos órdenes por fecha, el desempate por ID, la consulta de una playlist inexistente y los casos con cero, uno y varios destacados. Las filas automáticas vacías se omiten.
+- El build rechazó videos inexistentes o en borrador como referencias explícitas, playlists inexistentes, IDs de playlist y claves de sección repetidos, filtros con referencias desconocidas, modos contradictorios y límites no válidos.
+- Las capturas de Chrome con `pnpm preview` coincidieron píxel a píxel con la referencia a 1440 × 900 y 390 × 844. Al cambiar el primer destacado, Chrome verificó su imagen, título, enlace y favorito, incluida la persistencia tras recargar.
+- Pasaron `pnpm build` y `astro check`. La compilación con la selección editorial original coincidió byte a byte con la referencia. El proyecto carece de comandos configurados de linting y tests.
 
 ### Fase 7. Integridad del catálogo y guía editorial
 
@@ -175,4 +183,4 @@ Permitir que una persona publique contenido oficial editando archivos YAML y Mar
 
 ## Próximo paso
 
-Revisar la fase 5 y, tras la aprobación explícita, implementar la fase 6 sobre la selección editorial de la portada.
+Revisar la fase 6 y, tras la aprobación explícita, implementar la fase 7 sobre la integridad del catálogo y la guía editorial.

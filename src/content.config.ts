@@ -181,6 +181,59 @@ const photos = defineCollection({
   schema: z.object(mediaFields).partial({ categories: true }).strict(),
 });
 
-export const collections = { categories, publishers, group, members, eras, series, videos, photos };
+const videoIds = z.array(stableId).refine(
+  ids => new Set(ids).size === ids.length,
+  "Do not list the same video twice",
+);
+const manualVideos = z.object({ mode: z.literal("videos"), videoIds }).strict();
+const manualPlaylist = z.object({ mode: z.literal("playlist"), playlist: stableId }).strict();
+const automaticVideos = z.object({
+  mode: z.literal("automatic"),
+  filters: z.object({
+    category: categoryId.optional(),
+    member: stableId.optional(),
+    era: stableId.optional(),
+  }).strict().optional(),
+  order: z.enum(["newest", "oldest"]),
+  limit: z.number().int().positive().safe().optional(),
+  excludeEditorialPicks: z.boolean().optional(),
+}).strict();
+const sectionKey = stableId.refine(
+  (key): key is keyof typeof ui.homepageSections => Object.hasOwn(ui.homepageSections, key),
+  key => ({ message: `Unknown homepage section "${key}". Add its label in src/i18n/en.ts.` }),
+);
+
+const playlists = defineCollection({
+  loader: glob({
+    base: "./src/content/playlists",
+    pattern: "**/*.{yaml,yml}",
+    generateId: ({ entry }) => entry,
+  }),
+  schema: z.object({
+    id: stableId,
+    videoIds: videoIds.refine(ids => ids.length > 0, "Provide at least one video"),
+  }).strict(),
+});
+
+const homepage = defineCollection({
+  loader: glob({
+    base: "./src/content/homepage",
+    pattern: "**/*.{yaml,yml}",
+    generateId: ({ entry }) => entry,
+  }),
+  schema: z.object({
+    id: stableId,
+    featured: z.discriminatedUnion("mode", [manualVideos, manualPlaylist]),
+    sections: z.array(z.object({
+      key: sectionKey,
+      selection: z.discriminatedUnion("mode", [manualVideos, manualPlaylist, automaticVideos]),
+    }).strict()).refine(
+      sections => new Set(sections.map(section => section.key)).size === sections.length,
+      "Do not use the same homepage section key twice",
+    ),
+  }).strict(),
+});
+
+export const collections = { categories, publishers, group, members, eras, series, videos, photos, playlists, homepage };
 export type PublicationStatus = z.infer<typeof publicationStatus>;
 export type SeriesStatus = z.infer<typeof seriesStatus>;

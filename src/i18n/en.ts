@@ -28,8 +28,10 @@ export const en = {
   show: (title: string) => `Show ${title}`,
   previous: "Previous",
   next: "Next",
-  selectedVideos: "Selected Videos",
-  more: "More from BABYMONSTER",
+  homepageSections: {
+    selectedVideos: "Selected Videos",
+    more: "More from BABYMONSTER",
+  },
   viewAll: "View all",
   allVideos: "All Videos",
   myList: "My List",

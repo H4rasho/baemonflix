@@ -10,7 +10,19 @@ export type Era = CollectionEntry<"eras">["data"];
 export type Series = CollectionEntry<"series">["data"];
 export type Video = CollectionEntry<"videos">["data"] & { sourceUrl: string };
 export type PhotoGallery = CollectionEntry<"photos">["data"] & { sourceUrl: string };
+export type Playlist = CollectionEntry<"playlists">["data"] & { videos: Video[] };
+export type HomepageConfig = CollectionEntry<"homepage">["data"];
 export type { MediaSource, Provider, PublicationStatus, SeriesStatus } from "../../content.config";
+
+type HomepageSection = HomepageConfig["sections"][number];
+type ManualSelection = HomepageConfig["featured"];
+type VideoOrder = Extract<HomepageSection["selection"], { mode: "automatic" }>["order"];
+
+export interface Homepage {
+  featured: Video[];
+  sections: { key: HomepageSection["key"]; videos: Video[] }[];
+  videos: Video[];
+}
 
 interface MediaFilters {
   category?: CategoryId;
@@ -41,8 +53,9 @@ function compareId(a: string, b: string): number {
   return a < b ? -1 : 1;
 }
 
-function comparePublishedMedia(a: Video | PhotoGallery, b: Video | PhotoGallery): number {
-  return compareId(b.publishedAt, a.publishedAt) || compareId(a.id, b.id);
+function comparePublishedMedia(a: Video | PhotoGallery, b: Video | PhotoGallery, order: VideoOrder = "newest"): number {
+  const dateOrder = compareId(a.publishedAt, b.publishedAt);
+  return (order === "oldest" ? dateOrder : -dateOrder) || compareId(a.id, b.id);
 }
 
 function uniqueEntries<T extends { data: { id: string }; id: string; filePath?: string }>(
@@ -210,6 +223,7 @@ async function getMediaCatalog() {
   return {
     videos: videos.filter(video => video.status === "published"),
     photos: photos.filter(photo => photo.status === "published"),
+    categoryIds,
     members,
     eras,
     series,
@@ -220,6 +234,7 @@ function filterMedia<T extends Video | PhotoGallery>(
   entries: T[],
   { members, eras }: { members: ReadonlyMap<string, Pick<Member, "status">>; eras: ReadonlyMap<string, Era> },
   filters?: MediaFilters,
+  order?: VideoOrder,
 ): T[] {
   return entries
     .filter(entry => (filters?.category === undefined || entry.categories?.includes(filters.category))
@@ -229,7 +244,7 @@ function filterMedia<T extends Video | PhotoGallery>(
       && (filters?.era === undefined || (
         eras.get(filters.era)?.status === "published" && entry.era === filters.era
       )))
-    .sort(comparePublishedMedia);
+    .sort((a, b) => comparePublishedMedia(a, b, order));
 }
 
 export async function getVideos(filters?: VideoFilters): Promise<Video[]> {
@@ -244,6 +259,87 @@ export async function getPhotoGalleries(filters?: PhotoFilters): Promise<PhotoGa
 
 export async function getVideoById(id: string): Promise<Video | undefined> {
   return (await getVideos()).find(video => video.id === id);
+}
+
+function resolveVideoIds(ids: string[], videos: ReadonlyMap<string, Video>, location: string): Video[] {
+  return ids.map((id, index) => {
+    const video = videos.get(id);
+    if (!video) {
+      throw new Error(`${location}[${index}] must reference a published video. "${id}" is missing or unpublished.`);
+    }
+    return video;
+  });
+}
+
+async function getPlaylists(videos: ReadonlyMap<string, Video>): Promise<Map<string, Playlist>> {
+  const entries = uniqueEntries("playlists", await getCollection("playlists"));
+  return new Map(entries.map(({ data, filePath, id }) => [
+    data.id,
+    { ...data, videos: resolveVideoIds(data.videoIds, videos, `[playlists] ${filePath ?? id}: videoIds`) },
+  ]));
+}
+
+export async function getPlaylistById(id: string): Promise<Playlist | undefined> {
+  const { videos } = await getMediaCatalog();
+  const playlists = await getPlaylists(new Map(videos.map(video => [video.id, video])));
+  return playlists.get(id);
+}
+
+export async function getHomepage(): Promise<Homepage> {
+  const [catalog, entries] = await Promise.all([getMediaCatalog(), getCollection("homepage")]);
+  const [entry] = uniqueEntries("homepage", entries);
+  if (!entry || entries.length !== 1) {
+    const files = entries.map(({ filePath, id }) => filePath ?? id).sort(compareId).join(", ");
+    throw new Error(`[homepage] expected exactly one configuration, found ${entries.length}${files ? `: ${files}` : ""}`);
+  }
+
+  const location = `[homepage] ${entry.filePath ?? entry.id}:`;
+  const videosById = new Map(catalog.videos.map(video => [video.id, video]));
+  const playlists = await getPlaylists(videosById);
+
+  function resolveManual(selection: ManualSelection, field: string): Video[] {
+    if (selection.mode === "videos") {
+      return resolveVideoIds(selection.videoIds, videosById, `${location} ${field}.videoIds`);
+    }
+
+    const playlist = playlists.get(selection.playlist);
+    if (!playlist) {
+      throw new Error(`${location} ${field}.playlist references unknown playlist "${selection.playlist}"`);
+    }
+    return playlist.videos;
+  }
+
+  const featured = resolveManual(entry.data.featured, "featured");
+  const editorialIds = new Set(featured.map(video => video.id));
+  const manualSections = new Map<HomepageSection["key"], Video[]>();
+  for (const { key, selection } of entry.data.sections) {
+    if (selection.mode === "automatic") continue;
+    const videos = resolveManual(selection, `sections.${key}.selection`);
+    manualSections.set(key, videos);
+    for (const video of videos) editorialIds.add(video.id);
+  }
+
+  const sections = entry.data.sections.map(({ key, selection }) => {
+    if (selection.mode !== "automatic") return { key, videos: manualSections.get(key)! };
+
+    const { filters, order, limit, excludeEditorialPicks } = selection;
+    const filterReferences = [
+      ["category", filters?.category, catalog.categoryIds],
+      ["member", filters?.member, catalog.members],
+      ["era", filters?.era, catalog.eras],
+    ] as const;
+    for (const [field, id, references] of filterReferences) {
+      if (id !== undefined && !references.has(id)) {
+        throw new Error(`${location} sections.${key}.selection.filters.${field} references unknown ${field} "${id}"`);
+      }
+    }
+
+    const matches = filterMedia(catalog.videos, catalog, filters, order);
+    const videos = excludeEditorialPicks ? matches.filter(video => !editorialIds.has(video.id)) : matches;
+    return { key, videos: videos.slice(0, limit) };
+  }).filter(section => section.videos.length > 0);
+
+  return { featured, sections, videos: filterMedia(catalog.videos, catalog) };
 }
 
 async function getSeriesEpisodes(id: string): Promise<{ series: Series; episodes: Episode[] } | undefined> {
