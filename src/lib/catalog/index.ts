@@ -9,13 +9,17 @@ export type Member = CollectionEntry<"members">["data"] & { biography: string };
 export type Era = CollectionEntry<"eras">["data"];
 export type Series = CollectionEntry<"series">["data"];
 export type Video = CollectionEntry<"videos">["data"] & { sourceUrl: string };
+export type PhotoGallery = CollectionEntry<"photos">["data"] & { sourceUrl: string };
 export type { MediaSource, Provider, PublicationStatus, SeriesStatus } from "../../content.config";
 
-export interface VideoFilters {
+interface MediaFilters {
   category?: CategoryId;
   member?: Member["id"];
   era?: Era["id"];
 }
+
+export type VideoFilters = MediaFilters;
+export type PhotoFilters = MediaFilters;
 
 export interface SeriesDetails {
   series: Series;
@@ -37,7 +41,7 @@ function compareId(a: string, b: string): number {
   return a < b ? -1 : 1;
 }
 
-function comparePublishedVideos(a: Video, b: Video): number {
+function comparePublishedMedia(a: Video | PhotoGallery, b: Video | PhotoGallery): number {
   return compareId(b.publishedAt, a.publishedAt) || compareId(a.id, b.id);
 }
 
@@ -130,12 +134,13 @@ export async function getSeriesById(id: string): Promise<Series | undefined> {
   return series?.status === "published" ? series : undefined;
 }
 
-async function getVideoCatalog() {
-  const [entries, categories, publisherEntries, memberEntries, eraEntries, seriesEntries] = await Promise.all([
-    getCollection("videos"), getCategories(), getCollection("publishers"),
+async function getMediaCatalog() {
+  const [videoEntries, photoEntries, categories, publisherEntries, memberEntries, eraEntries, seriesEntries] = await Promise.all([
+    getCollection("videos"), getCollection("photos"), getCategories(), getCollection("publishers"),
     getCollection("members"), getCollection("eras"), getCollection("series"),
   ]);
-  uniqueEntries("videos", entries);
+  uniqueEntries("videos", videoEntries);
+  uniqueEntries("photos", photoEntries);
   const categoryIds = new Set<string>(categories.map(category => category.id));
   const publishers = new Map(uniqueEntries("publishers", publisherEntries).map(({ data }) => [data.id, data]));
   const members = new Map(uniqueEntries("members", memberEntries).map(({ data }) => [data.id, data]));
@@ -144,21 +149,47 @@ async function getVideoCatalog() {
   const episodeFiles = new Map<string, string>();
   const sourceFiles = new Map<string, string>();
 
-  const videos = entries.map(({ data: video, id, filePath }): Video => {
-    const file = filePath ?? id;
-    for (const id of video.categories) {
+  function resolveMedia(entry: CollectionEntry<"videos"> | CollectionEntry<"photos">): string {
+    const { collection, data } = entry;
+    const file = entry.filePath ?? entry.id;
+    const location = `[${collection}] ${file}`;
+    for (const id of data.categories ?? []) {
       if (!categoryIds.has(id)) {
-        throw new Error(`[videos] ${file}: categories references unknown category "${id}"`);
+        throw new Error(`${location}: categories references unknown category "${id}"`);
       }
     }
-    for (const id of video.members ?? []) {
+    for (const id of data.members ?? []) {
       if (!members.has(id)) {
-        throw new Error(`[videos] ${file}: members references unknown member "${id}"`);
+        throw new Error(`${location}: members references unknown member "${id}"`);
       }
     }
-    if (video.era !== undefined && !eras.has(video.era)) {
-      throw new Error(`[videos] ${file}: era references unknown era "${video.era}"`);
+    if (data.era !== undefined && !eras.has(data.era)) {
+      throw new Error(`${location}: era references unknown era "${data.era}"`);
     }
+
+    const publisher = publishers.get(data.source.publisher);
+    if (!publisher) {
+      throw new Error(`${location}: source.publisher references unknown publisher "${data.source.publisher}"`);
+    }
+
+    let source;
+    try {
+      source = getContentProvider(publisher).resolveSource(data.source);
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : String(error);
+      throw new Error(`${location}: source: ${reason}`, { cause: error });
+    }
+    const original = sourceFiles.get(source.key);
+    if (original !== undefined) {
+      throw new Error(`${location}: source duplicates "${source.url}" (also in ${original})`);
+    }
+    sourceFiles.set(source.key, file);
+    return source.url;
+  }
+
+  const videos = videoEntries.map((entry): Video => {
+    const { data: video, id, filePath } = entry;
+    const file = filePath ?? id;
     if (video.series !== undefined) {
       if (!series.has(video.series)) {
         throw new Error(`[videos] ${file}: series references unknown series "${video.series}"`);
@@ -170,41 +201,45 @@ async function getVideoCatalog() {
       }
       episodeFiles.set(slot, file);
     }
-
-    const publisher = publishers.get(video.source.publisher);
-    if (!publisher) {
-      throw new Error(`[videos] ${file}: source.publisher references unknown publisher "${video.source.publisher}"`);
-    }
-
-    let source;
-    try {
-      source = getContentProvider(publisher).resolveSource(video.source);
-    } catch (error) {
-      const reason = error instanceof Error ? error.message : String(error);
-      throw new Error(`[videos] ${file}: source: ${reason}`, { cause: error });
-    }
-    const original = sourceFiles.get(source.key);
-    if (original !== undefined) {
-      throw new Error(`[videos] ${file}: source duplicates "${source.url}" (also in ${original})`);
-    }
-    sourceFiles.set(source.key, file);
-    return { ...video, sourceUrl: source.url };
+    return { ...video, sourceUrl: resolveMedia(entry) };
   });
+  const photos = photoEntries.map((entry): PhotoGallery => ({
+    ...entry.data,
+    sourceUrl: resolveMedia(entry),
+  }));
+  return {
+    videos: videos.filter(video => video.status === "published"),
+    photos: photos.filter(photo => photo.status === "published"),
+    members,
+    eras,
+    series,
+  };
+}
 
-  return { videos: videos.filter(video => video.status === "published"), members, eras, series };
+function filterMedia<T extends Video | PhotoGallery>(
+  entries: T[],
+  { members, eras }: { members: ReadonlyMap<string, Pick<Member, "status">>; eras: ReadonlyMap<string, Era> },
+  filters?: MediaFilters,
+): T[] {
+  return entries
+    .filter(entry => (filters?.category === undefined || entry.categories?.includes(filters.category))
+      && (filters?.member === undefined || (
+        members.get(filters.member)?.status === "published" && entry.members?.includes(filters.member)
+      ))
+      && (filters?.era === undefined || (
+        eras.get(filters.era)?.status === "published" && entry.era === filters.era
+      )))
+    .sort(comparePublishedMedia);
 }
 
 export async function getVideos(filters?: VideoFilters): Promise<Video[]> {
-  const { videos, members, eras } = await getVideoCatalog();
-  return videos
-    .filter(video => (filters?.category === undefined || video.categories.includes(filters.category))
-      && (filters?.member === undefined || (
-        members.get(filters.member)?.status === "published" && video.members?.includes(filters.member)
-      ))
-      && (filters?.era === undefined || (
-        eras.get(filters.era)?.status === "published" && video.era === filters.era
-      )))
-    .sort(comparePublishedVideos);
+  const catalog = await getMediaCatalog();
+  return filterMedia(catalog.videos, catalog, filters);
+}
+
+export async function getPhotoGalleries(filters?: PhotoFilters): Promise<PhotoGallery[]> {
+  const catalog = await getMediaCatalog();
+  return filterMedia(catalog.photos, catalog, filters);
 }
 
 export async function getVideoById(id: string): Promise<Video | undefined> {
@@ -212,7 +247,7 @@ export async function getVideoById(id: string): Promise<Video | undefined> {
 }
 
 async function getSeriesEpisodes(id: string): Promise<{ series: Series; episodes: Episode[] } | undefined> {
-  const catalog = await getVideoCatalog();
+  const catalog = await getMediaCatalog();
   const series = catalog.series.get(id);
   if (series?.status !== "published") return;
 
@@ -239,7 +274,7 @@ export async function getSeriesDetails(seriesId: string): Promise<SeriesDetails 
     episodeCount: episodes.length,
   };
   for (const episode of episodes) {
-    if (details.latestEpisode === undefined || comparePublishedVideos(episode, details.latestEpisode) < 0) {
+    if (details.latestEpisode === undefined || comparePublishedMedia(episode, details.latestEpisode) < 0) {
       details.latestEpisode = episode;
     }
   }

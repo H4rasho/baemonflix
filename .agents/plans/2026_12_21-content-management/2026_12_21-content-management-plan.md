@@ -15,7 +15,7 @@ implemented_by:
     version: "6"
     reasoning_effort: "unknown"
 
-last_implementation_at: "2026-12-22T11:47:09Z"
+last_implementation_at: "2026-12-23T00:34:04Z"
 has_completed_all_phases: "false"
 ---
 
@@ -132,13 +132,20 @@ Permitir que una persona publique contenido oficial editando archivos YAML y Mar
 
 **Descripción:** registrar una publicación oficial con una o varias fotografías y recuperarla por integrante, categoría o era sin copiar los originales.
 
-**Acciones pendientes**
+**Acciones completadas**
 
-- [ ] Crear `photos` en YAML con el contrato `PhotoGallery`: ID, título, fecha, `MediaSource`, categorías, integrantes y era opcionales y estado editorial. Representar una publicación de varias fotos mediante una sola ficha y su enlace original.
-- [ ] Implementar `getPhotoGalleries(filters?: PhotoFilters): Promise<PhotoGallery[]>` con filtros combinables por categoría, integrante y era. Reutilizar las reglas de publicación, validación de fuentes y orden estable de los videos, sin mezclar fotos con los resultados del buscador actual de videos.
-- [ ] Probar una fotografía individual, una galería compartida por varias integrantes, una consulta vacía y un borrador. Verificar que el enlace original funciona sin una URL de integración y que se rechazan fuentes duplicadas o referencias inválidas.
-- [ ] Verificar los cambios mediante typechecking, linting y tests con el comando de verificación del proyecto (consultarlo en AGENTS.md o en la configuración del proyecto). Corregir cualquier problema encontrado.
-- [ ] DETENERSE. Presentar los cambios al usuario para su revisión y sugerir mensajes de commit (o títulos de pull request cuando las fases se implementen mediante pull requests). No continuar con la siguiente fase hasta que el usuario lo solicite explícitamente.
+- [x] Crear `photos` en YAML con el contrato `PhotoGallery`: ID, título, fecha, `MediaSource`, categorías, integrantes y era opcionales y estado editorial. Representar una publicación de varias fotos mediante una sola ficha y su enlace original.
+- [x] Implementar `getPhotoGalleries(filters?: PhotoFilters): Promise<PhotoGallery[]>` con filtros combinables por categoría, integrante y era. Reutilizar las reglas de publicación, validación de fuentes y orden estable de los videos, sin mezclar fotos con los resultados del buscador actual de videos.
+- [x] Probar una fotografía individual, una galería compartida por varias integrantes, una consulta vacía y un borrador. Verificar que el enlace original funciona sin una URL de integración y que se rechazan fuentes duplicadas o referencias inválidas.
+- [x] Verificar los cambios mediante typechecking, linting y tests con el comando de verificación del proyecto (consultarlo en AGENTS.md o en la configuración del proyecto). Corregir cualquier problema encontrado.
+- [x] DETENERSE. Presentar los cambios al usuario para su revisión y sugerir mensajes de commit (o títulos de pull request cuando las fases se implementen mediante pull requests). No continuar con la siguiente fase hasta que el usuario lo solicite explícitamente.
+
+**Validación realizada**
+
+- Se registró el póster oficial de DRIP como una ficha con enlace a la [publicación original de YG LIFE](https://yg-life.com/archives/190917?lang=en). Una ficha representa toda la publicación, tenga una foto o varias. Las categorías, las integrantes y la era pueden omitirse.
+- Una copia aislada comprobó una foto individual, una galería compartida, los filtros combinados, una consulta vacía, la exclusión de borradores y el orden por fecha e ID. El póster conservó su enlace de origen y el proveedor devolvió una URL de integración nula.
+- El build rechazó IDs repetidos, fuentes duplicadas dentro de fotos y entre fotos y videos, y categorías, integrantes, eras, publicadores y orígenes inválidos. También detectó alias de Instagram.
+- Pasaron `pnpm build` y `astro check`. La vista previa sirvió el HTML compilado y los archivos generados coincidieron byte a byte con los de la fase 4. El proyecto carece de comandos configurados de linting y tests.
 
 ### Fase 6. Selección editorial de la portada
 
@@ -168,4 +175,4 @@ Permitir que una persona publique contenido oficial editando archivos YAML y Mar
 
 ## Próximo paso
 
-Revisar la fase 4 y, tras la aprobación explícita, implementar la fase 5 sobre fotografías y galerías externas.
+Revisar la fase 5 y, tras la aprobación explícita, implementar la fase 6 sobre la selección editorial de la portada.

@@ -40,6 +40,22 @@ const categoryId = stableId.refine(
   (id): id is keyof typeof ui.categories => Object.hasOwn(ui.categories, id) && Object.hasOwn(ui.videoTypes, id),
   id => ({ message: `Unknown category "${id}". Add navigation and video labels in src/i18n/en.ts.` }),
 );
+const mediaFields = {
+  id: stableId,
+  title: z.string().trim().min(1),
+  publishedAt: z.string().date(),
+  source: mediaSource,
+  categories: z.array(categoryId).nonempty().refine(
+    ids => new Set(ids).size === ids.length,
+    "Do not list the same category twice",
+  ),
+  members: z.array(stableId).refine(
+    ids => new Set(ids).size === ids.length,
+    "Do not list the same member twice",
+  ).optional(),
+  era: stableId.optional(),
+  status: publicationStatus,
+};
 
 const categories = defineCollection({
   loader: glob({
@@ -134,23 +150,10 @@ const videos = defineCollection({
     generateId: ({ entry }) => entry,
   }),
   schema: z.object({
-    id: stableId,
-    title: z.string().trim().min(1),
-    publishedAt: z.string().date(),
-    source: mediaSource,
-    categories: z.array(categoryId).nonempty().refine(
-      ids => new Set(ids).size === ids.length,
-      "A video cannot list the same category twice",
-    ),
-    members: z.array(stableId).refine(
-      ids => new Set(ids).size === ids.length,
-      "A video cannot list the same member twice",
-    ).optional(),
-    era: stableId.optional(),
+    ...mediaFields,
     series: stableId.optional(),
     season: episodeNumber.optional(),
     episode: episodeNumber.optional(),
-    status: publicationStatus,
     durationSeconds: z.number().int().positive().optional(),
     thumbnail: publicImagePath.optional(),
   }).strict().superRefine((video, context) => {
@@ -169,6 +172,15 @@ const videos = defineCollection({
   }),
 });
 
-export const collections = { categories, publishers, group, members, eras, series, videos };
+const photos = defineCollection({
+  loader: glob({
+    base: "./src/content/photos",
+    pattern: "**/*.{yaml,yml}",
+    generateId: ({ entry }) => entry,
+  }),
+  schema: z.object(mediaFields).partial({ categories: true }).strict(),
+});
+
+export const collections = { categories, publishers, group, members, eras, series, videos, photos };
 export type PublicationStatus = z.infer<typeof publicationStatus>;
 export type SeriesStatus = z.infer<typeof seriesStatus>;
