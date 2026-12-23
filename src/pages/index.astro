@@ -47,7 +47,7 @@ const { homepage: { featured, sections, videos }, categories } = await getLandin
         <div aria-live="polite">
           {featured.map((video,i) =>
             <div class="slide" hidden={i !== 0}>
-              <div class="art"><Still video={video} /></div>
+              <div class="art"><Still video={video} priority={i === 0} /></div>
               <div class="copy">
                 <div class="artist">
                   <svg width="32" height="27" viewBox="0 0 40 34" fill="currentColor" aria-hidden="true">
@@ -55,7 +55,7 @@ const { homepage: { featured, sections, videos }, categories } = await getLandin
                   </svg>
                   BABYMONSTER
                 </div>
-                <h1>{video.id === "2wA_b6YHjqQ" ? <img src="./demo/title.webp" alt={video.title} /> : video.title}</h1>
+                <h1>{video.title}</h1>
                 <div class="meta">
                   {video.publishedAt.slice(0, 4)}<b>•</b>{ui.videoTypes[video.categories[0]]}
                   {video.durationSeconds !== undefined && <><b>•</b>{formatDuration(video.durationSeconds)}</>}

@@ -42,5 +42,5 @@ export const en = {
   searchPlaceholder: "Search by title or category…",
   noResults: "No videos match your search.",
   close: "Close",
-  footer: "Unofficial fan project · AI-generated concept art",
+  footer: "Unofficial fan project · Images from the original video publishers",
 };

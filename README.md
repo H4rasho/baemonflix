@@ -48,7 +48,9 @@ Use a unique, stable `id` within each collection. References and saved videos us
    status: draft
    ```
 
-   Use either `id` or `url` inside a YouTube source. Instagram requires the posting `account` and a post URL. For TikTok, use the full post URL containing the account. For an external source, use the original HTTPS publication URL on an origin listed for its publisher. Keep the original link for photo posts too. Add `members` and `era` only when verified, using IDs from their collections. The first video category supplies the card label, and all listed categories support browsing. Omit optional `durationSeconds` and `thumbnail` until confirmed. A thumbnail path starts at `public/`, for example `/thumbnails/example.webp`. The artwork under [`public/demo/`](public/demo/) is generated concept art.
+   Use either `id` or `url` inside a YouTube source. Instagram requires the posting `account` and a post URL. For TikTok, use the full post URL containing the account. For an external source, use the original HTTPS publication URL on an origin listed for its publisher. Keep the original link for photo posts too. Add `members` and `era` only when verified, using IDs from their collections. The first video category supplies the card label, and all listed categories support browsing. Omit optional `durationSeconds` and `thumbnail` until confirmed.
+
+   Use a thumbnail or still from the original publisher. The current images in [`public/thumbnails/`](public/thumbnails/) are WebP copies of the thumbnails from the YouTube uploads linked in each video record. Use a 16:9 image for cards and the featured carousel. Set `thumbnail` to the public path, such as `/thumbnails/example.webp`.
 
 3. For an episode, find the series and check which episode numbers are already in use. To add a series, create a file in `src/content/series/` using this template.
 
