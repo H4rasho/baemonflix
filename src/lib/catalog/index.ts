@@ -8,7 +8,7 @@ export type Group = CollectionEntry<"group">["data"] & { biography: string };
 export type Member = CollectionEntry<"members">["data"] & { biography: string };
 export type Era = CollectionEntry<"eras">["data"];
 export type Series = CollectionEntry<"series">["data"];
-export type Video = CollectionEntry<"videos">["data"] & { sourceUrl: string; embedUrl: string | null };
+export type Video = CollectionEntry<"videos">["data"] & { bodyEntryId?: string; sourceUrl: string; embedUrl: string | null };
 export type PhotoGallery = CollectionEntry<"photos">["data"] & { sourceUrl: string };
 export type Playlist = CollectionEntry<"playlists">["data"] & { videos: Video[] };
 export type HomepageConfig = CollectionEntry<"homepage">["data"];
@@ -216,7 +216,7 @@ async function getMediaCatalog() {
       episodeFiles.set(slot, file);
     }
     const { url, embedUrl } = resolveMedia(entry);
-    return { ...video, sourceUrl: url, embedUrl };
+    return { ...video, bodyEntryId: entry.body?.trim() ? id : undefined, sourceUrl: url, embedUrl };
   });
   const photos = photoEntries.map((entry): PhotoGallery => ({
     ...entry.data,

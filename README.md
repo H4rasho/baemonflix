@@ -13,7 +13,7 @@ Run `pnpm build` to validate the catalog and generate the static site in `dist/`
 
 ## Catalog structure
 
-Edit one file per entry under [`src/content/`](src/content/). Use `.yaml` or `.yml` for catalog records and `.md` for biographies. [`src/content.config.ts`](src/content.config.ts) defines their fields, and [`src/lib/catalog/`](src/lib/catalog/) validates relationships and resolves the published catalog during the build.
+Edit one file per entry under [`src/content/`](src/content/). Use `.yaml` or `.yml` for catalog records and `.md` for biographies or videos with a body. [`src/content.config.ts`](src/content.config.ts) defines their fields, and [`src/lib/catalog/`](src/lib/catalog/) validates relationships and resolves the published catalog during the build.
 
 | Directory | Content |
 | --- | --- |
@@ -29,6 +29,14 @@ Edit one file per entry under [`src/content/`](src/content/). Use `.yaml` or `.y
 | `homepage/` | One configuration for the featured carousel and homepage rows |
 
 Use a unique, stable `id` within each collection. References and saved videos use that field. You can rename or move a file within its collection without changing its ID. Keep existing IDs even if they match the provider's video ID. Write calendar dates as quoted `"YYYY-MM-DD"` values. For videos and photos, `publishedAt` is the original publication date.
+
+### Add a body to a video
+
+Rename the video file from `.yaml` or `.yml` to `.md`, keeping its ID. Wrap the existing YAML in `---` lines and write Markdown below the closing line. See [DRIP](src/content/videos/drip.md) for a complete example.
+
+The watch page displays the body below the player and metadata. Use any order of paragraphs, links, lists and `##` headings. For lyrics, put each line on its own line and leave a blank line between verses. The video title is already the page heading. Videos without a body can stay in YAML.
+
+For a two-column layout, wrap the main Markdown in `<section>` and place an `<aside>` after it. Leave blank lines around Markdown inside these tags. The sidebar stacks below the main text on small screens. Use a definition list (`<dl>`) for credits and `<ul class="genres">` for genre tags. Bold the current track in the sidebar’s numbered list to highlight it.
 
 ### Add and publish a video
 

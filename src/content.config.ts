@@ -136,7 +136,7 @@ const series = defineCollection({
 });
 
 const videos = defineCollection({
-  loader: catalogFiles("videos"),
+  loader: catalogFiles("videos", "**/*.{yaml,yml,md}"),
   schema: z.object({
     ...mediaFields,
     series: stableId.optional(),
