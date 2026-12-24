@@ -7,6 +7,7 @@ import Still from "../../components/Still.astro";
 import Button from "../../components/ui/Button.astro";
 import { defaultLocale, ui } from "../../i18n";
 import VideoDetails from "../../components/VideoDetails.astro";
+import RelatedVideos from "../../components/RelatedVideos.astro";
 import AlbumTracks from "../../components/AlbumTracks.astro";
 import { getWatchPages } from "../../lib/catalog";
 import { formatDuration, getVideoLink } from "../../lib/catalog/presentation";
@@ -17,7 +18,8 @@ export const getStaticPaths = (async () => {
 }) satisfies GetStaticPaths;
 
 const { video, embedUrl, albums, related, navigation } = Astro.props;
-const hasDetails = video.bodyEntryId || video.genres || video.credits || video.audioUrl || related.length > 0;
+const inlineRelated = related.length > 0 && related.length <= 2;
+const hasDetails = video.bodyEntryId || video.genres || video.credits || video.audioUrl || inlineRelated;
 const playerUrl = new URL(embedUrl);
 playerUrl.searchParams.set("playsinline", "1");
 ---
@@ -71,7 +73,11 @@ playerUrl.searchParams.set("playsinline", "1");
           "mt-7 grid gap-8 border-t border-white/10 pt-7",
           hasDetails && albums.length > 0 ? "lg:grid-cols-[1.8fr_1fr] lg:gap-14" : "max-w-[72ch]",
         ]}>
-          {hasDetails && <VideoDetails video={video} related={related} />}
+          {hasDetails && (
+            <VideoDetails video={video}>
+              {inlineRelated && <RelatedVideos videos={related} />}
+            </VideoDetails>
+          )}
           {albums.length > 0 && (
             <div class="min-w-0 space-y-6">
               {albums.map(album => <AlbumTracks album={album} currentId={video.id} />)}
@@ -79,6 +85,7 @@ playerUrl.searchParams.set("playsinline", "1");
           )}
         </article>
       )}
+      {!inlineRelated && related.length > 0 && <RelatedVideos videos={related} />}
     </main>
   </body>
 </html>

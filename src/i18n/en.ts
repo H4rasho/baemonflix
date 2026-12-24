@@ -31,7 +31,10 @@ export const en = {
     reality: "Reality",
   },
   onAlbum: "On the album",
+  relatedVideo: "Related video",
   relatedVideos: "Related videos",
+  previousRelatedVideos: "Previous related videos",
+  nextRelatedVideos: "Next related videos",
   songCredits: "Song credits",
   officialAudio: "Listen to the official audio and view the credits",
   creditRoles: {

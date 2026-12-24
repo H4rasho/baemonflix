@@ -1,0 +1,92 @@
+---
+import ChevronLeft from "lucide-astro/ChevronLeft";
+import ChevronRight from "lucide-astro/ChevronRight";
+import Play from "lucide-astro/Play";
+import { ui } from "../i18n";
+import type { Video } from "../lib/catalog";
+import { formatDuration, getVideoLink } from "../lib/catalog/presentation";
+import Still from "./Still.astro";
+import Button from "./ui/Button.astro";
+
+interface Props { videos: Video[] }
+const { videos } = Astro.props;
+const [first] = videos;
+---
+{videos.length === 1 ? (
+  <a {...getVideoLink(first)} class="mt-7 flex items-center gap-3 rounded-2xl border border-white/10 bg-secondary p-3 text-foreground transition-colors hover:bg-accent sm:gap-5 sm:p-4">
+    {first.thumbnail && (
+      <div class="thumb w-28 shrink-0 sm:w-44">
+        <Still video={first} />
+      </div>
+    )}
+    <div class="min-w-0">
+      <p class="text-[10px] font-bold tracking-widest text-ring uppercase sm:text-xs">{ui.relatedVideo}</p>
+      <p class="mt-1 text-base leading-tight font-bold sm:text-xl">{first.title}</p>
+      <p class="mt-1 text-xs text-muted-foreground sm:text-sm">
+        {ui.videoTypes[first.categories[0]]} · {first.publishedAt.slice(0, 4)}
+      </p>
+    </div>
+    <span class="mr-2 ml-auto hidden size-10 shrink-0 place-items-center rounded-full bg-white/10 sm:grid">
+      <Play size={16} fill="currentColor" aria-hidden="true" />
+    </span>
+  </a>
+) : (
+  <section data-related aria-labelledby="related-title" class="mt-9 min-w-0 text-foreground">
+    <div class="mb-4 flex items-center justify-between gap-2">
+      <h2 id="related-title">
+        {ui.relatedVideos}
+        <span class="text-sm font-medium tracking-normal text-muted-foreground">{videos.length}</span>
+      </h2>
+      <div data-controls hidden class="flex gap-2">
+        <Button size="icon" variant="outline" aria-label={ui.previousRelatedVideos} aria-controls="related-list">
+          <ChevronLeft size={21} aria-hidden="true" />
+        </Button>
+        <Button size="icon" variant="outline" aria-label={ui.nextRelatedVideos} aria-controls="related-list">
+          <ChevronRight size={21} aria-hidden="true" />
+        </Button>
+      </div>
+    </div>
+    <ul id="related-list" class:list={[
+      "grid snap-x snap-mandatory auto-cols-[76%] grid-flow-col gap-4 overflow-x-auto motion-safe:scroll-smooth [scrollbar-width:none]",
+      videos.length === 2 ? "sm:auto-cols-[calc((100%_-_1rem)/2)]" : "sm:auto-cols-[calc((100%_-_2rem)/3)]",
+      videos.length === 4 && "lg:auto-cols-[calc((100%_-_3rem)/4)]",
+      videos.length >= 5 && "lg:auto-cols-[calc((100%_-_4rem)/5)]",
+    ]}>
+      {videos.map(video => (
+        <li class="min-w-0 snap-start">
+          <a {...getVideoLink(video)} class="group block rounded-xl focus-visible:-outline-offset-2">
+            <div class="thumb mb-3 grid place-items-center motion-safe:group-hover:[&_img]:scale-105">
+              {video.thumbnail ? <Still video={video} /> : <Play aria-hidden="true" />}
+              {video.durationSeconds !== undefined && <span class="duration">{formatDuration(video.durationSeconds)}</span>}
+            </div>
+            <h3 class="text-base leading-tight font-bold tracking-tight wrap-anywhere group-hover:text-ring">{video.title}</h3>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}
+
+<script>
+  document.addEventListener("astro:page-load", () => {
+    const section = document.querySelector("[data-related]");
+    if (!section) return;
+
+    const list = section.querySelector("ul")!;
+    const controls = section.querySelector<HTMLElement>("[data-controls]")!;
+    const [previous, next] = controls.querySelectorAll("button");
+    function updateControls() {
+      const end = list.scrollWidth - list.clientWidth;
+      controls.hidden = end <= 1;
+      previous.disabled = list.scrollLeft <= 1;
+      next.disabled = list.scrollLeft >= end - 1;
+    }
+
+    previous.onclick = () => list.scrollBy({ left: -list.clientWidth });
+    next.onclick = () => list.scrollBy({ left: list.clientWidth });
+    list.addEventListener("scroll", updateControls);
+    const observer = new ResizeObserver(updateControls);
+    observer.observe(list);
+    document.addEventListener("astro:before-swap", () => observer.disconnect(), { once: true });
+  });
+</script>
