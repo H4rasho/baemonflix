@@ -1,4 +1,4 @@
-import { isTransitionBeforePreparationEvent } from "astro:transitions/client";
+import { isTransitionBeforePreparationEvent, isTransitionBeforeSwapEvent } from "astro:transitions/client";
 import { initCatalog } from "./browse";
 import { ui } from "../i18n";
 
@@ -8,6 +8,38 @@ try {
   const ids = JSON.parse(localStorage.getItem(storageKey) || "[]");
   if (Array.isArray(ids)) ids.forEach(id => saved.add(id));
 } catch { /* Browsing without storage still supports an in-memory list. */ }
+
+// Only pair the selected card with its detail page. The same series may also be in a dialog.
+document.addEventListener("astro:before-preparation", event => {
+  if (!isTransitionBeforePreparationEvent(event) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const card = event.sourceElement?.closest<HTMLElement>("[data-series-card]")
+    ?? (event.navigationType === "traverse"
+      ? document.querySelector<HTMLElement>(`main [data-series-card][href="${CSS.escape(event.to.pathname)}"]`)
+      : null);
+  const page = document.querySelector<HTMLElement>("[data-series-page]");
+  const source = card ?? page;
+  if (!source) return;
+
+  const load = event.loader;
+  event.loader = async () => {
+    await load();
+    if (event.signal.aborted || event.defaultPrevented) return;
+    const selector = card
+      ? `[data-series-page="${card.dataset.seriesCard}"]`
+      : `main [data-series-card="${source.dataset.seriesPage}"]`;
+    const target = event.newDocument.querySelector(selector);
+    if (!target) return;
+    source.setAttribute("data-series-transition", "");
+    target.setAttribute("data-series-transition", "enter");
+    event.signal.addEventListener("abort", () => source.removeAttribute("data-series-transition"), { once: true });
+  };
+});
+
+document.addEventListener("astro:before-swap", event => {
+  if (!isTransitionBeforeSwapEvent(event)) return;
+  const target = event.newDocument.querySelector("[data-series-transition]");
+  if (target) void event.viewTransition.finished.finally(() => target.removeAttribute("data-series-transition"));
+});
 
 document.addEventListener("astro:before-preparation", event => {
   if (!isTransitionBeforePreparationEvent(event)) return;

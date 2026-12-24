@@ -255,3 +255,35 @@ dialog input, .panel-head { margin-bottom: 22px; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
+
+/* Keep the two snapshots proportional as the poster becomes a wide cover. */
+[data-series-transition] [data-series-art] { view-transition-name: series-art; }
+[data-series-transition] [data-series-title] { view-transition-name: series-title; }
+::view-transition-group(series-art),
+::view-transition-group(series-title) {
+  animation-duration: 440ms;
+  animation-timing-function: cubic-bezier(.22, .75, .25, 1);
+}
+::view-transition-group(series-title) { z-index: 1; }
+::view-transition-old(series-art),
+::view-transition-new(series-art) {
+  height: 100%;
+  object-fit: cover;
+}
+::view-transition-old(series-title),
+::view-transition-new(series-title) {
+  height: 100%;
+  object-fit: contain;
+  object-position: left center;
+}
+::view-transition-image-pair(series-art) { overflow: clip; }
+::view-transition-old(series-title) { animation: series-title-out 105ms ease-out both; }
+::view-transition-new(series-title) { animation: series-title-in 160ms 105ms ease-in both; }
+@keyframes series-title-out { to { opacity: 0; } }
+@keyframes series-title-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  [data-series-transition="enter"] [data-series-info] {
+    animation: series-info-in 180ms 235ms ease-out backwards;
+  }
+}
+@keyframes series-info-in { from { opacity: 0; transform: translateY(6px); } }

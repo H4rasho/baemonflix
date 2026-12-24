@@ -26,13 +26,13 @@ const wide = series.coverLayout === "wide";
 ---
 <BrowseLayout {...catalog} active="series" title={`${title} — BAEMONFLIX`}>
   <main>
-    <section class="relative isolate overflow-hidden pb-9 md:flex md:min-h-[clamp(390px,34vw,650px)] md:flex-col md:justify-center md:py-10">
+    <section data-series-page={id} class="relative isolate overflow-hidden pb-9 md:flex md:min-h-[clamp(390px,34vw,650px)] md:flex-col md:justify-center md:py-10">
       {cover && (
         <div aria-hidden="true" class:list={[
           "relative -z-10 md:absolute md:inset-y-0 md:right-0 md:flex md:items-center",
           wide ? "md:w-[59%]" : "md:w-[70%]",
         ]}>
-          <img src={cover} alt="" fetchpriority="high"
+          <img data-series-art src={cover} alt="" fetchpriority="high"
             style={`object-position: center ${series.coverPosition ?? 50}%`}
             class:list={[
               "aspect-[2.1] w-full object-cover mask-t-from-80% mask-b-from-65%",
@@ -48,16 +48,18 @@ const wide = series.coverLayout === "wide";
         <div class="flex items-center gap-2 text-xs font-bold tracking-[0.25em] uppercase">
           <span class="h-4 w-3 -skew-x-20 border-x-4 border-primary" aria-hidden="true"></span>{ui.series}
         </div>
-        <h1 class="mt-3 text-[clamp(2.5rem,5vw,6rem)] leading-[0.96] font-black tracking-[-0.06em] italic text-balance">{title}</h1>
-        <div class="meta mt-5 flex-wrap">
-          {first.publishedAt.slice(0, 4)}<b>•</b>{ui.shows.episodeCount(episodes.length)}<b>•</b>{ui.shows.status[series.releaseStatus]}
-        </div>
-        {description && <p class="mt-4 max-w-lg text-base leading-relaxed text-zinc-300">{description}</p>}
-        <div class="actions justify-start!">
-          <Button {...play} size="lg" aria-label={ui.playVideo(first.title)}>
-            <Play size={19} fill="currentColor" aria-hidden="true" />{ui.play}
-          </Button>
-          <Save video={{ id: `series:${id}`, title }} />
+        <h1 data-series-title class="mt-3 w-fit text-[clamp(2.5rem,5vw,6rem)] leading-[0.96] font-black tracking-[-0.06em] italic text-balance">{title}</h1>
+        <div data-series-info>
+          <div class="meta mt-5 flex-wrap">
+            {first.publishedAt.slice(0, 4)}<b>•</b>{ui.shows.episodeCount(episodes.length)}<b>•</b>{ui.shows.status[series.releaseStatus]}
+          </div>
+          {description && <p class="mt-4 max-w-lg text-base leading-relaxed text-zinc-300">{description}</p>}
+          <div class="actions justify-start!">
+            <Button {...play} size="lg" aria-label={ui.playVideo(first.title)}>
+              <Play size={19} fill="currentColor" aria-hidden="true" />{ui.play}
+            </Button>
+            <Save video={{ id: `series:${id}`, title }} />
+          </div>
         </div>
       </div>
     </section>

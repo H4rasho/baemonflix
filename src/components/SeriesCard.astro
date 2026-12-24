@@ -11,12 +11,12 @@ const image = series.poster ?? series.cover;
 const key = `series:${id}`;
 ---
 <article class="card" data-id={key} data-categories={series.categories.join(" ")}>
-  <a href={`/series/${id}/`}>
-    <div class:list={["thumb border border-white/10", series.poster && "aspect-[2/3]!"]}>
+  <a data-series-card={id} href={`/series/${id}/`}>
+    <div data-series-art class:list={["thumb border border-white/10", series.poster && "aspect-[2/3]!"]}>
       {image && <img class="still" src={image} alt="" loading="lazy" />}
       <span class="play"><ListVideo size={32} aria-hidden="true" /></span>
     </div>
-    <h3>{title}</h3>
+    <h3 data-series-title class="w-fit">{title}</h3>
     <p>{ui.series} <span>•</span> {ui.shows.episodeCount(episodes.length)}</p>
   </a>
   <Save video={{ id: key, title }} compact />
