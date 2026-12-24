@@ -1,0 +1,84 @@
+---
+import type { GetStaticPaths } from "astro";
+import X from "lucide-astro/X";
+import CatalogFilter from "../components/CatalogFilter.astro";
+import Search from "lucide-astro/Search";
+import ChevronDown from "lucide-astro/ChevronDown";
+import BrowseLayout from "../components/BrowseLayout.astro";
+import Card from "../components/Card.astro";
+import Button from "../components/ui/Button.astro";
+import Input from "../components/ui/Input.astro";
+import { getLandingCatalog, getMembers, getEras, type CategoryId } from "../lib/catalog";
+import { catalogPaths } from "../lib/catalog/routes";
+import { ui } from "../i18n";
+
+export const getStaticPaths = (async () => {
+  const [catalog, eras, members] = await Promise.all([getLandingCatalog(), getEras(), getMembers()]);
+  const pages: (CategoryId | "all")[] = ["all", ...catalog.categories.map(category => category.id)];
+  return pages.map(active => ({
+    params: { catalog: catalogPaths[active].slice(1, -1) },
+    props: { active, catalog, eras, members },
+  }));
+}) satisfies GetStaticPaths;
+
+const { active, catalog, eras, members } = Astro.props;
+const videos = catalog.homepage.videos.filter(video => active === "all" || video.categories.includes(active));
+const title = active === "all" ? ui.allVideos : ui.categories[active];
+const labels = ui.catalog;
+const years = [...new Set(videos.map(video => video.publishedAt.slice(0, 4)))];
+const artwork = (active === "all" ? catalog.homepage.featured : videos).filter(video => video.thumbnail);
+const posters = artwork.length <= 3 ? artwork : [artwork[0], artwork[Math.floor(artwork.length / 2)], artwork.at(-1)!];
+const filters = ([
+  {
+    name: "category", label: labels.allCategories,
+    options: catalog.categories.filter(({ id }) => active === "all" && videos.some(v => v.categories.includes(id)))
+      .map(({ id }) => ({ id, name: ui.categories[id] })),
+  },
+  { name: "year", label: labels.allYears, options: years.map(id => ({ id, name: id })) },
+  { name: "era", label: labels.allEras, options: eras.filter(({ id }) => videos.some(v => v.era === id)) },
+  { name: "member", label: labels.allMembers, options: members.filter(({ id }) => videos.some(v => v.members?.includes(id))) },
+] as const).filter(({ name, options }) => options.length > 0 && (name !== "year" || years.length > 1));
+---
+<BrowseLayout {...catalog} active={active} title={`${title} — BAEMONFLIX`}>
+  <main id="catalog" class="min-h-[75vh] pb-16">
+    <div class="relative isolate flex min-h-44 items-center overflow-hidden px-(--edge) sm:min-h-[clamp(200px,19vw,340px)]">
+      <div aria-hidden="true" class="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_35%_50%,#520c1b,transparent_65%)]">
+        <div class="absolute inset-y-0 -right-[5%] left-0 flex -skew-x-12 gap-1.5 mask-x-from-85% mask-b-from-65% mask-t-from-80% sm:left-[30%]">
+          {posters.map(video => (
+            <div class="relative flex-1 overflow-hidden">
+              <img src={video.thumbnail} alt="" class="absolute inset-0 size-full scale-125 skew-x-12 object-cover" />
+            </div>
+          ))}
+        </div>
+        <div class="absolute inset-0 bg-linear-to-r from-background via-background/65 to-background/10 sm:from-25% sm:via-background/35" />
+        <div class="absolute inset-0 bg-linear-to-t from-background from-12% via-transparent to-background/25" />
+      </div>
+      <div class="py-7">
+        <div class="mb-3 flex items-center gap-2 text-[10px] font-bold tracking-[0.26em] sm:text-xs">
+          <span class="h-4 w-3 -skew-x-20 border-x-4 border-primary" aria-hidden="true"></span>BABYMONSTER
+        </div>
+        <h1 class="max-w-[14ch] text-[clamp(2.5rem,5.4vw,6.5rem)] leading-[0.98] font-black tracking-[-0.065em] italic drop-shadow-lg">{title}</h1>
+        <span role="status" class="mt-3 block text-sm font-medium text-zinc-300">{labels.count(videos.length)}</span>
+      </div>
+    </div>
+    <form class="relative mx-(--edge) mt-2 mb-7 flex flex-wrap items-center gap-1.5 sm:mt-4 sm:gap-2.5">
+      <label class="relative max-sm:-order-2 max-sm:w-[calc(100%-9rem)] max-sm:grow sm:w-56 lg:w-64">
+        <Search size={17} class="absolute top-3 left-4 text-muted-foreground" aria-hidden="true" />
+        <Input type="search" name="q" aria-label={labels.search} placeholder={labels.search}
+          class="h-10 rounded-full border-white/12 bg-white/5 pl-10 transition-colors hover:border-white/30 focus-visible:bg-white/10 sm:text-sm" />
+      </label>
+      {filters.map(filter => <CatalogFilter {...filter} />)}
+      <button type="reset" hidden class="flex h-10 items-center gap-1 px-2 text-sm text-rose-400 hover:text-rose-200">
+        <X size={15} aria-hidden="true" />{labels.reset}
+      </button>
+      <CatalogFilter name="sort" label={labels.sort} options={[{ id: "oldest", name: labels.oldest }]} />
+    </form>
+    <div class="cards mx-(--edge)">
+      {videos.map(video => <Card video={video} />)}
+    </div>
+    <p hidden class="py-16 text-center text-muted-foreground">{ui.noResults}</p>
+    <div class="mt-10 text-center">
+      <Button variant="outline" class="rounded-full px-6" hidden id="load-more">{labels.more}<ChevronDown size={16} aria-hidden="true" /></Button>
+    </div>
+  </main>
+</BrowseLayout>

@@ -22,7 +22,7 @@ body { max-width: 1920px; margin: auto; position: relative; }
 button, a { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--color-ring); outline-offset: 3px; }
 header, nav, .tools, .tools button, .actions, .artist, .meta, .controls, .arrows,
-.steps, .shelf-title, .shelf-title button, h2, footer, .panel-head { display: flex; align-items: center; }
+.steps, .shelf-title, .shelf-title a, h2, footer, .panel-head { display: flex; align-items: center; }
 header {
   position: relative;
   inset: 0 0 auto;
@@ -36,9 +36,9 @@ body:has(.hero) header { position: absolute; }
 .logo { width: clamp(158px,13vw,220px); }
 nav { margin-left: 4vw; gap: clamp(20px,2.4vw,48px); color: #e1dfe2; }
 nav a, nav button { position: relative; padding: 10px 0; }
-nav a, nav button:hover { color: white; }
-nav a { font-weight: bold; }
-nav a::after {
+nav a[aria-current], nav a:hover, nav button:hover { color: white; }
+nav a[aria-current] { font-weight: bold; }
+nav a[aria-current]::after {
   content: "";
   position: absolute;
   inset: auto 0 0;
@@ -136,9 +136,9 @@ nav a::after {
 .shelf-title { margin-bottom: 17px; }
 h2 { gap: 12px; font-size: clamp(23px,1.9vw,34px); font-weight: 700; line-height: 1.25; letter-spacing: -.04em; }
 h2 svg { color: var(--color-primary); width: .82em; }
-.shelf-title button { gap: 5px; padding: 7px 0 7px 10px; font-size: 14px; color: #d1cfd3; }
-.shelf-title button:hover { color: white; }
-.shelf-title button svg { color: #ff2846; }
+.shelf-title a { gap: 5px; padding: 7px 0 7px 10px; font-size: 14px; color: #d1cfd3; }
+.shelf-title a:hover { color: white; }
+.shelf-title a svg { color: #ff2846; }
 .cards { display: grid; gap: 24px clamp(14px,1.35vw,27px); grid-template-columns: repeat(4, minmax(0,1fr)); }
 .card { position: relative; }
 .card a { display: block; }
@@ -235,7 +235,7 @@ dialog input, .panel-head { margin-bottom: 22px; }
   h2 { font-size: 21px; gap: 7px; }
   .shelf { margin-top: 10px; margin-bottom: 34px; }
   .shelf-title { margin-bottom: 10px; }
-  .shelf-title button { font-size: 13px; gap: 2px; }
+  .shelf-title a { font-size: 13px; gap: 2px; }
   .cards { gap: 18px 12px; }
   .card h3 { font-size: 14px; line-height: 1.3; margin-top: 10px; margin-right: 28px; }
   .card p { font-size: 12px; }

@@ -1,135 +1,78 @@
 ---
-import Search from "lucide-astro/Search";
-import Bookmark from "lucide-astro/Bookmark";
-import Menu from "lucide-astro/Menu";
 import Play from "lucide-astro/Play";
-import ChevronDown from "lucide-astro/ChevronDown";
 import ChevronRight from "lucide-astro/ChevronRight";
 import ChevronLeft from "lucide-astro/ChevronLeft";
-import X from "lucide-astro/X";
 import Button from "../components/ui/Button.astro";
-import Input from "../components/ui/Input.astro";
 import Still from "../components/Still.astro";
 import Save from "../components/Save.astro";
 import Card from "../components/Card.astro";
-import PageHead from "../components/PageHead.astro";
 import { getLandingCatalog } from "../lib/catalog";
 import { formatDuration, getVideoLink } from "../lib/catalog/presentation";
-import { defaultLocale, ui } from "../i18n";
+import { ui } from "../i18n";
+import BrowseLayout from "../components/BrowseLayout.astro";
+import { catalogPaths } from "../lib/catalog/routes";
 
-const { homepage: { featured, sections, series, videos }, categories } = await getLandingCatalog();
+const catalog = await getLandingCatalog();
+const { featured, sections } = catalog.homepage;
 ---
-<!doctype html>
-<html lang={defaultLocale}>
-  <head>
-    <PageHead title="BAEMONFLIX — BABYMONSTER" />
-  </head>
-  <body>
-    <header>
-      <a href="#home" aria-label={`Baemonflix · ${ui.home}`}><img src="/baemonflix.svg" alt="BAEMONFLIX" class="logo" /></a>
-      <nav id="nav" aria-label={ui.navigation}>
-        <a href="#home" aria-current="page">{ui.home}</a>
-        {categories.filter(({ id }) => id !== "behindTheScenes").map(({ id }) =>
-          <button data-browse={id}>{ui.categories[id]}</button>
-        )}
-        {series.length > 0 && (
-          <div id="series" class="relative">
-            <button id="series-toggle" aria-expanded="false" aria-controls="series-list"
-              class="group flex items-center gap-1.5 aria-expanded:text-white">
-              {ui.series}
-              <ChevronDown size={15} aria-hidden="true" class="transition-transform group-aria-expanded:rotate-180" />
-            </button>
-            <div id="series-list" hidden
-              class="rounded-xl border border-white/15 bg-[#101014] p-1.5 shadow-xl min-[941px]:absolute min-[941px]:top-full min-[941px]:-left-4 min-[941px]:w-52">
-              {series.map(({ title, episodeIds }) =>
-                <button data-browse="series" data-episodes={episodeIds.join(" ")}
-                  class="block w-full rounded-lg px-3! text-left text-sm whitespace-nowrap hover:bg-white/10 focus-visible:bg-white/10">
-                  {title}
-                </button>
-              )}
-            </div>
-          </div>
-        )}
-      </nav>
-      <div class="tools">
-        <Button size="icon" variant="ghost" data-browse="search" aria-label={ui.search}><Search size={22} /></Button>
-        <i></i>
-        <button data-browse="saved" aria-label={ui.myList}><Bookmark size={20} /><span>{ui.myList}</span></button>
-        <Button size="icon" variant="ghost" aria-label={ui.menu} aria-expanded="false" aria-controls="nav" id="menu"><Menu size={22}/></Button>
-      </div>
-    </header>
-
-    <main id="home">
-      {featured.length > 0 && <section class="hero" aria-label={ui.featured} aria-roledescription={ui.carousel}>
-        <div aria-live="polite">
-          {featured.map((video,i) => {
-            const link = getVideoLink(video);
-            return (
-              <div class="slide" hidden={i !== 0}>
-                <div class="art" data-video-preview><Still video={video} priority={i === 0} /></div>
-                <div class="copy">
-                  <div class="artist">
-                    <svg width="32" height="27" viewBox="0 0 40 34" fill="currentColor" aria-hidden="true">
-                      <path d="M6 29L0 6l3 1 10 10L21 0l2 2 3 15 13-9-1 4-8 17-2-3 4-11-9 8-3-14-6 15-9-10 4 14zM7 31q12-6 24 0l-1 2q-9-3-22 1z"/>
-                    </svg>
-                    BABYMONSTER
-                  </div>
-                  <h1>{video.title}</h1>
-                  <div class="meta">
-                    {video.publishedAt.slice(0, 4)}<b>•</b>{ui.videoTypes[video.categories[0]]}
-                    {video.durationSeconds !== undefined && <><b>•</b>{formatDuration(video.durationSeconds)}</>}
-                  </div>
-                  <div class="actions">
-                    <Button
-                      {...link}
-                      data-video-link={link.target ? undefined : ""}
-                      aria-label={link.target ? ui.watch(video.title, ui.providers[video.source.provider]) : ui.playVideo(video.title)}
-                      size="lg"
-                    >
-                      <Play fill="currentColor" size={20}/>{ui.play}
-                    </Button>
-                    <Save video={video} />
-                  </div>
+<BrowseLayout title="BAEMONFLIX — BABYMONSTER" {...catalog}>
+  <main id="home">
+    {featured.length > 0 && <section class="hero" aria-label={ui.featured} aria-roledescription={ui.carousel}>
+      <div aria-live="polite">
+        {featured.map((video,i) => {
+          const link = getVideoLink(video);
+          return (
+            <div class="slide" hidden={i !== 0}>
+              <div class="art" data-video-preview><Still video={video} priority={i === 0} /></div>
+              <div class="copy">
+                <div class="artist">
+                  <svg width="32" height="27" viewBox="0 0 40 34" fill="currentColor" aria-hidden="true">
+                    <path d="M6 29L0 6l3 1 10 10L21 0l2 2 3 15 13-9-1 4-8 17-2-3 4-11-9 8-3-14-6 15-9-10 4 14zM7 31q12-6 24 0l-1 2q-9-3-22 1z"/>
+                  </svg>
+                  BABYMONSTER
+                </div>
+                <h1>{video.title}</h1>
+                <div class="meta">
+                  {video.publishedAt.slice(0, 4)}<b>•</b>{ui.videoTypes[video.categories[0]]}
+                  {video.durationSeconds !== undefined && <><b>•</b>{formatDuration(video.durationSeconds)}</>}
+                </div>
+                <div class="actions">
+                  <Button
+                    {...link}
+                    data-video-link={link.target ? undefined : ""}
+                    aria-label={link.target ? ui.watch(video.title, ui.providers[video.source.provider]) : ui.playVideo(video.title)}
+                    size="lg"
+                  >
+                    <Play fill="currentColor" size={20}/>{ui.play}
+                  </Button>
+                  <Save video={video} />
                 </div>
               </div>
-            );
-          })}
-        </div>
-        {featured.length > 1 && <div class="controls">
-          <div class="steps">
-            {featured.map((video,i) => <button aria-label={ui.show(video.title)} aria-pressed={i===0} data-step={i}></button>)}
-          </div>
-          <div class="arrows">
-            <span class="counter"><strong>01</strong> / {String(featured.length).padStart(2, "0")}</span>
-            <Button size="icon" variant="outline" aria-label={ui.previous} id="prev"><ChevronLeft size={21}/></Button>
-            <Button size="icon" variant="outline" aria-label={ui.next} id="next"><ChevronRight size={21}/></Button>
-          </div>
-        </div>}
-      </section>}
-      {sections.map(section =>
-        <section class="shelf">
-          <div class="shelf-title">
-            <h2><svg viewBox="0 0 24 27" width="24" height="27" fill="currentColor" aria-hidden="true">
-              <path d="M1 26L9 2l6-2-9 24zm10 0L19 3l5-3-8 24z" />
-            </svg>{ui.homepageSections[section.key]}</h2>
-            <button data-browse="all">{ui.viewAll} <ChevronRight size={17} /></button>
-          </div>
-          <div class="cards">{section.videos.map(video => <Card video={video} />)}</div>
-        </section>
-      )}
-    </main>
-    <footer><a href="#home"><img src="/baemonflix.svg" alt="BAEMONFLIX" class="logo" /></a>
-      <p>{ui.footer}</p>
-    </footer>
-    <dialog aria-labelledby="panel-title">
-      <div class="panel-head">
-        <h2 id="panel-title"></h2>
-        <Button variant="ghost" size="icon" aria-label={ui.close} id="close"><X size={22}/></Button>
+            </div>
+          );
+        })}
       </div>
-      <Input type="search" aria-label={ui.searchVideos} placeholder={ui.searchPlaceholder} />
-      <div class="cards">{videos.map(video => <Card video={video} />)}</div>
-      <p id="empty" role="status"></p>
-    </dialog>
-    <script src="../lib/landing.ts"></script>
-  </body>
-</html>
+      {featured.length > 1 && <div class="controls">
+        <div class="steps">
+          {featured.map((video,i) => <button aria-label={ui.show(video.title)} aria-pressed={i===0} data-step={i}></button>)}
+        </div>
+        <div class="arrows">
+          <span class="counter"><strong>01</strong> / {String(featured.length).padStart(2, "0")}</span>
+          <Button size="icon" variant="outline" aria-label={ui.previous} id="prev"><ChevronLeft size={21}/></Button>
+          <Button size="icon" variant="outline" aria-label={ui.next} id="next"><ChevronRight size={21}/></Button>
+        </div>
+      </div>}
+    </section>}
+    {sections.map(section =>
+      <section class="shelf">
+        <div class="shelf-title">
+          <h2><svg viewBox="0 0 24 27" width="24" height="27" fill="currentColor" aria-hidden="true">
+            <path d="M1 26L9 2l6-2-9 24zm10 0L19 3l5-3-8 24z" />
+          </svg>{ui.homepageSections[section.key]}</h2>
+          <a href={catalogPaths.all}>{ui.viewAll} <ChevronRight size={17} /></a>
+        </div>
+        <div class="cards">{section.videos.map(video => <Card video={video} />)}</div>
+      </section>
+    )}
+  </main>
+</BrowseLayout>

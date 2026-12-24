@@ -1,0 +1,43 @@
+---
+import CalendarDays from "lucide-astro/CalendarDays";
+import Disc3 from "lucide-astro/Disc3";
+import Layers from "lucide-astro/Layers";
+import Users from "lucide-astro/Users";
+import ArrowDownWideNarrow from "lucide-astro/ArrowDownWideNarrow";
+import ChevronDown from "lucide-astro/ChevronDown";
+import Check from "lucide-astro/Check";
+import { ui } from "../i18n";
+
+const icons = { category: Layers, year: CalendarDays, era: Disc3, member: Users, sort: ArrowDownWideNarrow };
+interface Props {
+  name: keyof typeof icons;
+  options: { id: string; name: string }[];
+  label: string;
+}
+const { name, label, options } = Astro.props;
+const Icon = icons[name];
+const sort = name === "sort";
+---
+<details name="catalog-filter" class:list={["group min-w-0 lg:relative", sort ? "ml-auto max-sm:-order-1" : "max-sm:grow"]}>
+  <summary class:list={[
+    "flex h-10 cursor-pointer list-none items-center justify-center gap-1 rounded-full text-xs sm:gap-2 sm:text-sm font-medium transition-colors hover:bg-white/12 group-open:bg-white/15 [&::-webkit-details-marker]:hidden",
+    sort ? "px-2" : "border border-white/12 bg-white/5 px-2 sm:px-3.5 data-[active]:border-primary/60 data-[active]:bg-primary/15 data-[active]:text-rose-200",
+  ]}>
+    <Icon size={16} aria-hidden="true" class:list={["shrink-0 opacity-80", !sort && "max-sm:hidden"]} />
+    <span class="max-w-40 truncate">{sort ? ui.catalog.newest : ui.catalog.filters[name]}</span>
+    <ChevronDown size={14} aria-hidden="true" class="shrink-0 opacity-70 transition-transform group-open:rotate-180" />
+  </summary>
+  <fieldset class:list={[
+    "absolute top-full z-1 mt-2 max-h-72 overflow-y-auto rounded-2xl border border-white/12 bg-[#19191e] p-1.5 shadow-2xl shadow-black/70 max-lg:inset-x-0 lg:w-56",
+    sort || name === "member" ? "lg:right-0" : "lg:left-0",
+  ]}>
+    <legend class="sr-only">{label}</legend>
+    {[{ id: "", name: sort ? ui.catalog.newest : label }, ...options].map(option => (
+      <label class="flex cursor-pointer items-center justify-between gap-4 rounded-xl px-3 py-2.5 text-sm text-zinc-300 hover:bg-white/8 has-checked:bg-white/6 has-checked:font-semibold has-checked:text-white has-focus-visible:ring-2 has-focus-visible:ring-ring">
+        <input class="peer sr-only" type="radio" name={name} value={option.id} checked={!option.id} />
+        <span>{option.name}</span>
+        <Check size={17} aria-hidden="true" class="invisible shrink-0 text-rose-500 peer-checked:visible" />
+      </label>
+    ))}
+  </fieldset>
+</details>

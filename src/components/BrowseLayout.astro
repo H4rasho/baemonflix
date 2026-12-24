@@ -1,0 +1,80 @@
+---
+import Search from "lucide-astro/Search";
+import Bookmark from "lucide-astro/Bookmark";
+import Menu from "lucide-astro/Menu";
+import ChevronDown from "lucide-astro/ChevronDown";
+import X from "lucide-astro/X";
+import Button from "./ui/Button.astro";
+import Input from "./ui/Input.astro";
+import Card from "./Card.astro";
+import PageHead from "./PageHead.astro";
+import { defaultLocale, ui } from "../i18n";
+import type { Category, CategoryId, Homepage } from "../lib/catalog";
+import { catalogPaths } from "../lib/catalog/routes";
+
+interface Props {
+  title: string;
+  active?: CategoryId | "all";
+  categories: Category[];
+  homepage: Homepage;
+}
+const { title, active, categories, homepage: { series, videos } } = Astro.props;
+const extraVideos = videos.filter(video => !active || (active !== "all" && !video.categories.includes(active)));
+---
+<!doctype html>
+<html lang={defaultLocale}>
+  <head>
+    <PageHead title={title} />
+  </head>
+  <body>
+    <header>
+      <a href={active ? "/" : "#home"} aria-label={`Baemonflix · ${ui.home}`}><img src="/baemonflix.svg" alt="BAEMONFLIX" class="logo" /></a>
+      <nav id="nav" aria-label={ui.navigation}>
+        <a href={active ? "/" : "#home"} aria-current={!active ? "page" : undefined}>{ui.home}</a>
+        {categories.map(({ id }) =>
+          <a href={catalogPaths[id]} aria-current={active === id ? "page" : undefined}>{ui.categories[id]}</a>
+        )}
+        {series.length > 0 && (
+          <div id="series" class="relative">
+            <button id="series-toggle" aria-expanded="false" aria-controls="series-list"
+              class="group flex items-center gap-1.5 aria-expanded:text-white">
+              {ui.series}
+              <ChevronDown size={15} aria-hidden="true" class="transition-transform group-aria-expanded:rotate-180" />
+            </button>
+            <div id="series-list" hidden
+              class="rounded-xl border border-white/15 bg-[#101014] p-1.5 shadow-xl min-[941px]:absolute min-[941px]:top-full min-[941px]:-left-4 min-[941px]:w-52">
+              {series.map(({ title, episodeIds }) =>
+                <button data-browse="series" data-episodes={episodeIds.join(" ")}
+                  class="block w-full rounded-lg px-3! text-left text-sm whitespace-nowrap hover:bg-white/10 focus-visible:bg-white/10">
+                  {title}
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+      </nav>
+      <div class="tools">
+        <Button size="icon" variant="ghost" data-browse="search" aria-label={ui.search}><Search size={22} /></Button>
+        <i></i>
+        <button data-browse="saved" aria-label={ui.myList}><Bookmark size={20} /><span>{ui.myList}</span></button>
+        <Button size="icon" variant="ghost" aria-label={ui.menu} aria-expanded="false" aria-controls="nav" id="menu"><Menu size={22}/></Button>
+      </div>
+    </header>
+
+    <slot />
+    <footer><a href={active ? "/" : "#home"}><img src="/baemonflix.svg" alt="BAEMONFLIX" class="logo" /></a>
+      <p>{ui.footer}</p>
+    </footer>
+    <dialog aria-labelledby="panel-title">
+      <div class="panel-head">
+        <h2 id="panel-title"></h2>
+        <Button variant="ghost" size="icon" aria-label={ui.close} id="close"><X size={22}/></Button>
+      </div>
+      <Input type="search" aria-label={ui.searchVideos} placeholder={ui.searchPlaceholder} />
+      <div class="cards" data-order={videos.map(video => video.id).join(" ")}></div>
+      <template>{extraVideos.map(video => <Card video={video} />)}</template>
+      <p id="empty" role="status"></p>
+    </dialog>
+    <script src="../lib/landing.ts"></script>
+  </body>
+</html>

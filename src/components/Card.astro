@@ -10,7 +10,7 @@ const { video } = Astro.props;
 const [primaryCategory] = video.categories;
 const link = getVideoLink(video);
 ---
-<article class="card" data-id={video.id} data-categories={video.categories.join(" ")}>
+<article class="card" data-id={video.id} data-year={video.publishedAt.slice(0, 4)} data-era={video.era} data-member={video.members?.join(" ")} data-categories={video.categories.join(" ")}>
   <a
     {...link}
     data-video-link={link.target ? undefined : ""}

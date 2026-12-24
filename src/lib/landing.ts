@@ -1,4 +1,5 @@
 import { isTransitionBeforePreparationEvent } from "astro:transitions/client";
+import { initCatalog } from "./browse";
 import { ui } from "../i18n";
 
 const saved = new Set<string>();
@@ -91,12 +92,25 @@ document.addEventListener("astro:page-load", () => {
   const title = document.getElementById("panel-title")!;
   const search = panel.querySelector("input")!;
   const grid = panel.querySelector(".cards")!;
-  const results = Array.from(grid.querySelectorAll<HTMLElement>(".card"));
-  const cardsById = new Map(results.map(card => [card.dataset.id!, card]));
+  const catalog = document.querySelector<HTMLElement>("#catalog");
+  const catalogCards = Array.from(document.querySelectorAll<HTMLElement>("#catalog .card"));
+  const cardsById = new Map<string, HTMLElement>();
+  const results: HTMLElement[] = [];
+
+  // Reuse the page's cards and build the dialog only when it opens.
+  function prepareDialog() {
+    if (results.length) return;
+    const extras = panel!.querySelector("template")!.content.querySelectorAll<HTMLElement>(".card");
+    for (const card of extras) cardsById.set(card.dataset.id!, card);
+    for (const card of catalogCards) cardsById.set(card.dataset.id!, card.cloneNode(true) as HTMLElement);
+    for (const id of grid.dataset.order!.split(" ").filter(Boolean)) results.push(cardsById.get(id)!);
+    grid.append(...results);
+    bindSaveButtons(grid);
+  }
   let episodes: HTMLElement[] = [];
   const empty = document.getElementById("empty")!;
-  const panelTitles = { ...ui.categories, series: ui.series, search: ui.search, saved: ui.myList, all: ui.allVideos };
-  let mode: keyof typeof panelTitles = "all";
+  const panelTitles = { series: ui.series, search: ui.search, saved: ui.myList };
+  let mode: keyof typeof panelTitles = "search";
 
   const normalize = (text: string) => text.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
   const categoryLabels = Object.entries(ui.categories);
@@ -108,7 +122,6 @@ document.addEventListener("astro:page-load", () => {
       const categories = card.dataset.categories?.split(" ") ?? [];
       const match = mode === "series" ? episodes.includes(card)
         : list ? saved.has(card.dataset.id!)
-        : search.hidden ? categories.includes(mode)
         : normalize(card.textContent ?? "").includes(query) ||
           categoryLabels.some(([id, label]) => categories.includes(id) && normalize(label).includes(query));
       card.hidden = !match;
@@ -120,6 +133,7 @@ document.addEventListener("astro:page-load", () => {
   }
   document.querySelectorAll<HTMLElement>("[data-browse]").forEach(button => {
     button.onclick = () => {
+      prepareDialog();
       mode = button.dataset.browse as keyof typeof panelTitles;
       if (mode === "series") {
         episodes = button.dataset.episodes!.split(" ").map(id => cardsById.get(id)!);
@@ -130,7 +144,7 @@ document.addEventListener("astro:page-load", () => {
         episodes = [];
       }
       title.textContent = mode === "series" ? button.textContent!.trim() : panelTitles[mode];
-      search.hidden = mode !== "search" && mode !== "all";
+      search.hidden = mode !== "search";
       search.value = "";
       filter();
       panel.showModal();
@@ -145,19 +159,24 @@ document.addEventListener("astro:page-load", () => {
     if (e.clientX < left || e.clientX > right || e.clientY < top || e.clientY > bottom) panel.close();
   };
 
-  const buttons = document.querySelectorAll<HTMLButtonElement>("[data-save]");
+  const buttons: HTMLButtonElement[] = [];
   const refresh = () => {
     buttons.forEach(button => button.setAttribute("aria-pressed", String(saved.has(button.dataset.save!))));
     if (panel.open) filter();
   };
-  buttons.forEach(button => {
-    button.onclick = () => {
-      const id = button.dataset.save!;
-      if (saved.has(id)) saved.delete(id);
-      else saved.add(id);
-      try { localStorage.setItem(storageKey, JSON.stringify([...saved])); } catch {}
-      refresh();
-    };
-  });
-  refresh();
+  function bindSaveButtons(root: ParentNode) {
+    root.querySelectorAll<HTMLButtonElement>("[data-save]").forEach(button => {
+      buttons.push(button);
+      button.onclick = () => {
+        const id = button.dataset.save!;
+        if (saved.has(id)) saved.delete(id);
+        else saved.add(id);
+        try { localStorage.setItem(storageKey, JSON.stringify([...saved])); } catch {}
+        refresh();
+      };
+    });
+    refresh();
+  }
+  bindSaveButtons(document);
+  if (catalog) initCatalog(catalog, catalogCards, listeners.signal);
 });
