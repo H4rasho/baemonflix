@@ -1,0 +1,104 @@
+---
+import type { GetStaticPaths } from "astro";
+import Play from "lucide-astro/Play";
+import ChevronLeft from "lucide-astro/ChevronLeft";
+import BrowseLayout from "../../components/BrowseLayout.astro";
+import Button from "../../components/ui/Button.astro";
+import Save from "../../components/Save.astro";
+import Still from "../../components/Still.astro";
+import { getLandingCatalog } from "../../lib/catalog";
+import { formatDuration, getVideoLink } from "../../lib/catalog/presentation";
+import { defaultLocale, ui } from "../../i18n";
+
+export const getStaticPaths = (async () => {
+  const catalog = await getLandingCatalog();
+  return catalog.homepage.series.map(series => ({ params: { id: series.id }, props: { catalog, series } }));
+}) satisfies GetStaticPaths;
+
+const { catalog, series } = Astro.props;
+const { id, title, episodes, description } = series;
+const [first] = episodes;
+const play = getVideoLink(first);
+const seasons = [...new Set(episodes.map(episode => episode.season))];
+const date = new Intl.DateTimeFormat(defaultLocale, { dateStyle: "medium", timeZone: "UTC" });
+const cover = series.cover ?? series.poster;
+const wide = series.coverLayout === "wide";
+---
+<BrowseLayout {...catalog} active="series" title={`${title} — BAEMONFLIX`}>
+  <main>
+    <section class="relative isolate overflow-hidden pb-9 md:flex md:min-h-[clamp(390px,34vw,650px)] md:flex-col md:justify-center md:py-10">
+      {cover && (
+        <div aria-hidden="true" class:list={[
+          "relative -z-10 md:absolute md:inset-y-0 md:right-0 md:flex md:items-center",
+          wide ? "md:w-[59%]" : "md:w-[70%]",
+        ]}>
+          <img src={cover} alt="" fetchpriority="high"
+            style={`object-position: center ${series.coverPosition ?? 50}%`}
+            class:list={[
+              "aspect-[2.1] w-full object-cover mask-t-from-80% mask-b-from-65%",
+              wide ? "md:mask-l-from-89%" : "md:mask-l-from-68%",
+            ]} />
+          <div class="absolute inset-0 bg-linear-to-t from-background via-transparent to-transparent md:hidden"></div>
+        </div>
+      )}
+      <div class:list={["relative mx-(--edge) md:mt-0 md:w-[35%]", cover ? "-mt-6" : "mt-6"]}>
+        <a href="/series/" class="mb-5 inline-flex items-center gap-1 text-sm font-medium text-zinc-300 hover:text-white">
+          <ChevronLeft size={16} aria-hidden="true" />{ui.shows.all}
+        </a>
+        <div class="flex items-center gap-2 text-xs font-bold tracking-[0.25em] uppercase">
+          <span class="h-4 w-3 -skew-x-20 border-x-4 border-primary" aria-hidden="true"></span>{ui.series}
+        </div>
+        <h1 class="mt-3 text-[clamp(2.5rem,5vw,6rem)] leading-[0.96] font-black tracking-[-0.06em] italic text-balance">{title}</h1>
+        <div class="meta mt-5 flex-wrap">
+          {first.publishedAt.slice(0, 4)}<b>•</b>{ui.shows.episodeCount(episodes.length)}<b>•</b>{ui.shows.status[series.releaseStatus]}
+        </div>
+        {description && <p class="mt-4 max-w-lg text-base leading-relaxed text-zinc-300">{description}</p>}
+        <div class="actions justify-start!">
+          <Button {...play} size="lg" aria-label={ui.playVideo(first.title)}>
+            <Play size={19} fill="currentColor" aria-hidden="true" />{ui.play}
+          </Button>
+          <Save video={{ id: `series:${id}`, title }} />
+        </div>
+      </div>
+    </section>
+    <section class="mx-(--edge) pt-5 pb-16">
+      <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <h2>{ui.shows.episodes}</h2>
+        {seasons.length > 1
+          ? <div class="flex flex-wrap gap-2">
+              {seasons.map(number => <Button variant="outline" href={`#season-${number}`}>{ui.shows.season(number)}</Button>)}
+            </div>
+          : <span class="text-sm text-muted-foreground">{ui.shows.season(first.season)}</span>}
+      </div>
+      {seasons.map(number => (
+        <div id={`season-${number}`}>
+          {seasons.length > 1 && <h3 class="py-4 text-xl font-bold">{ui.shows.season(number)}</h3>}
+          <ol class="divide-y divide-white/10 border-y border-white/10">
+            {episodes.filter(item => item.season === number).map(episode => {
+              const link = getVideoLink(episode);
+              return (
+                <li class="group flex items-center gap-2 py-4 transition-colors hover:bg-white/5 sm:gap-6 sm:px-5">
+                  <a {...link} data-video-link={link.target ? undefined : ""} class="flex min-w-0 grow items-center gap-3 sm:gap-6">
+                    <span aria-hidden="true" class="hidden text-2xl font-bold text-zinc-500 tabular-nums sm:block">{String(episode.episode).padStart(2, "0")}</span>
+                    <div data-video-preview class="relative aspect-video w-[36%] max-w-52 shrink-0 overflow-hidden rounded-lg bg-zinc-900">
+                      <Still video={episode} />
+                      <span class="absolute inset-0 grid place-items-center bg-black/40 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
+                        <Play fill="currentColor" aria-hidden="true" />
+                      </span>
+                      {episode.durationSeconds !== undefined && <span class="duration">{formatDuration(episode.durationSeconds)}</span>}
+                    </div>
+                    <div>
+                      <h3 class="text-sm leading-tight font-bold tracking-tight sm:text-xl">{episode.title}</h3>
+                      <time datetime={episode.publishedAt} class="mt-1 block text-xs text-muted-foreground sm:text-sm">{date.format(new Date(episode.publishedAt))}</time>
+                    </div>
+                  </a>
+                  <Save video={episode} compact />
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+      ))}
+    </section>
+  </main>
+</BrowseLayout>

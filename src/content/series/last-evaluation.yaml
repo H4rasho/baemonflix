@@ -1,6 +1,12 @@
+# Poster: https://yg-life.com/archives/181787?lang=en
+# Cover: https://yg-life.com/archives/183112?lang=en
 id: last-evaluation
 title: Last Evaluation
 description: Follow the trainees through their final evaluations before BABYMONSTER's debut.
+poster: /series/last-evaluation/poster.webp
+cover: /series/last-evaluation/cover.webp
+coverLayout: wide
+coverPosition: 79
 categories:
   - behindTheScenes
 releaseStatus: completed

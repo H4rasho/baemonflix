@@ -6,6 +6,7 @@ import ChevronDown from "lucide-astro/ChevronDown";
 import X from "lucide-astro/X";
 import Button from "./ui/Button.astro";
 import Input from "./ui/Input.astro";
+import SeriesCard from "./SeriesCard.astro";
 import Card from "./Card.astro";
 import PageHead from "./PageHead.astro";
 import { defaultLocale, ui } from "../i18n";
@@ -14,12 +15,12 @@ import { catalogPaths } from "../lib/catalog/routes";
 
 interface Props {
   title: string;
-  active?: CategoryId | "all";
+  active?: CategoryId | "all" | "series";
   categories: Category[];
   homepage: Homepage;
 }
 const { title, active, categories, homepage: { series, videos } } = Astro.props;
-const extraVideos = videos.filter(video => !active || (active !== "all" && !video.categories.includes(active)));
+const extraVideos = videos.filter(video => !active || active === "series" || (active !== "all" && !video.categories.includes(active)));
 ---
 <!doctype html>
 <html lang={defaultLocale}>
@@ -37,18 +38,21 @@ const extraVideos = videos.filter(video => !active || (active !== "all" && !vide
         {series.length > 0 && (
           <div id="series" class="relative">
             <button id="series-toggle" aria-expanded="false" aria-controls="series-list"
-              class="group flex items-center gap-1.5 aria-expanded:text-white">
+              class:list={["group flex items-center gap-1.5 aria-expanded:text-white", active === "series" && "font-bold! text-white! shadow-[inset_0_-3px_var(--color-primary)]"]}>
               {ui.series}
               <ChevronDown size={15} aria-hidden="true" class="transition-transform group-aria-expanded:rotate-180" />
             </button>
             <div id="series-list" hidden
               class="rounded-xl border border-white/15 bg-[#101014] p-1.5 shadow-xl min-[941px]:absolute min-[941px]:top-full min-[941px]:-left-4 min-[941px]:w-52">
-              {series.map(({ title, episodeIds }) =>
-                <button data-browse="series" data-episodes={episodeIds.join(" ")}
-                  class="block w-full rounded-lg px-3! text-left text-sm whitespace-nowrap hover:bg-white/10 focus-visible:bg-white/10">
-                  {title}
-                </button>
-              )}
+              {[{ title: ui.shows.all, id: "" }, ...series].map(({ title, id }) => {
+                const href = id ? `/series/${id}/` : "/series/";
+                return (
+                  <a href={href} aria-current={Astro.url.pathname === href ? "page" : undefined}
+                    class="block w-full rounded-lg px-3! text-left text-sm whitespace-nowrap hover:bg-white/10 focus-visible:bg-white/10 aria-current:bg-white/10 after:hidden">
+                    {title}
+                  </a>
+                );
+              })}
             </div>
           </div>
         )}
@@ -71,8 +75,11 @@ const extraVideos = videos.filter(video => !active || (active !== "all" && !vide
         <Button variant="ghost" size="icon" aria-label={ui.close} id="close"><X size={22}/></Button>
       </div>
       <Input type="search" aria-label={ui.searchVideos} placeholder={ui.searchPlaceholder} />
-      <div class="cards" data-order={videos.map(video => video.id).join(" ")}></div>
-      <template>{extraVideos.map(video => <Card video={video} />)}</template>
+      <div class="cards" data-order={[...series.map(item => `series:${item.id}`), ...videos.map(video => video.id)].join(" ")}></div>
+      <template>
+        {series.map(item => <SeriesCard series={item} />)}
+        {extraVideos.map(video => <Card video={video} />)}
+      </template>
       <p id="empty" role="status"></p>
     </dialog>
     <script src="../lib/landing.ts"></script>

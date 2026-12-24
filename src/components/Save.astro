@@ -4,7 +4,7 @@ import Button from "./ui/Button.astro";
 import Plus from "lucide-astro/Plus";
 import Check from "lucide-astro/Check";
 import type { Video } from "../lib/catalog";
-interface Props { video: Video; compact?: boolean }
+interface Props { video: Pick<Video, "id" | "title">; compact?: boolean }
 const { video, compact } = Astro.props;
 ---
 <Button size={compact ? "icon" : "lg"} variant="outline" data-save={video.id}

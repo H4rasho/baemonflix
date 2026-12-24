@@ -14,7 +14,7 @@ document.addEventListener("astro:before-preparation", event => {
   const link = event.sourceElement;
   if (!link?.hasAttribute("data-video-link")) return;
 
-  const preview = link.closest(".card, .slide")?.querySelector<HTMLElement>("[data-video-preview]");
+  const preview = link.closest(".card, .slide, li")?.querySelector<HTMLElement>("[data-video-preview]");
   if (!preview) return;
 
   // A video can appear in the carousel, a shelf and the browse dialog.
@@ -107,9 +107,8 @@ document.addEventListener("astro:page-load", () => {
     grid.append(...results);
     bindSaveButtons(grid);
   }
-  let episodes: HTMLElement[] = [];
   const empty = document.getElementById("empty")!;
-  const panelTitles = { series: ui.series, search: ui.search, saved: ui.myList };
+  const panelTitles = { search: ui.search, saved: ui.myList };
   let mode: keyof typeof panelTitles = "search";
 
   const normalize = (text: string) => text.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
@@ -120,8 +119,7 @@ document.addEventListener("astro:page-load", () => {
     const query = normalize(search.value.trim());
     results.forEach(card => {
       const categories = card.dataset.categories?.split(" ") ?? [];
-      const match = mode === "series" ? episodes.includes(card)
-        : list ? saved.has(card.dataset.id!)
+      const match = list ? saved.has(card.dataset.id!)
         : normalize(card.textContent ?? "").includes(query) ||
           categoryLabels.some(([id, label]) => categories.includes(id) && normalize(label).includes(query));
       card.hidden = !match;
@@ -135,15 +133,7 @@ document.addEventListener("astro:page-load", () => {
     button.onclick = () => {
       prepareDialog();
       mode = button.dataset.browse as keyof typeof panelTitles;
-      if (mode === "series") {
-        episodes = button.dataset.episodes!.split(" ").map(id => cardsById.get(id)!);
-        grid.prepend(...episodes);
-        trigger?.focus();
-      } else if (episodes.length) {
-        grid.append(...results);
-        episodes = [];
-      }
-      title.textContent = mode === "series" ? button.textContent!.trim() : panelTitles[mode];
+      title.textContent = panelTitles[mode];
       search.hidden = mode !== "search";
       search.value = "";
       filter();

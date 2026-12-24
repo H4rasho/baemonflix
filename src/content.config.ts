@@ -129,6 +129,8 @@ const series = defineCollection({
     ),
     era: stableId.optional(),
     cover: publicImagePath.optional(),
+    coverLayout: z.enum(["centered", "wide"]).optional(),
+    coverPosition: z.number().min(0).max(100).optional(),
     poster: publicImagePath.optional(),
     releaseStatus: seriesStatus,
     status: publicationStatus,

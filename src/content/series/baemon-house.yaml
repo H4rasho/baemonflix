@@ -1,7 +1,11 @@
+# Poster and cover: https://yg-life.com/archives/194540?lang=en
 # Series reference: https://ygfamily.com/en/news/report/7278
 id: baemon-house
 title: BAEMON HOUSE
 description: A reality series following BABYMONSTER's daily life offstage.
+poster: /series/baemon-house/poster.webp
+cover: /series/baemon-house/cover.webp
+coverPosition: 71
 categories:
   - behindTheScenes
 releaseStatus: completed

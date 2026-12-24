@@ -22,7 +22,7 @@ type VideoOrder = Extract<HomepageSection["selection"], { mode: "automatic" }>["
 
 export interface Homepage {
   featured: Video[];
-  series: { title: string; episodeIds: string[] }[];
+  series: (Series & { episodes: Episode[] })[];
   sections: { key: HomepageSection["key"]; videos: Video[] }[];
   videos: Video[];
 }
@@ -264,7 +264,7 @@ function filterMedia<T extends Video | PhotoGallery>(
 }
 
 export async function getWatchPages() {
-  const [{ videos, relatedByVideo }, entries] = await Promise.all([getMediaCatalog(), getCollection("albums")]);
+  const [{ videos, relatedByVideo, series }, entries] = await Promise.all([getMediaCatalog(), getCollection("albums")]);
   const byId = new Map(videos.map(video => [video.id, video]));
   const albumsByVideo = new Map<string, WatchAlbum[]>();
   for (const { data } of uniqueEntries("albums", entries)) {
@@ -284,11 +284,20 @@ export async function getWatchPages() {
     }
   }
 
+  const navigation = new Map<string, EpisodeNeighbors & { series: Series }>();
+  for (const item of series.values()) {
+    if (item.status !== "published") continue;
+    const episodes = orderedEpisodes(videos, item.id);
+    episodes.forEach((episode, index) => {
+      navigation.set(episode.id, { series: item, previous: episodes[index - 1], next: episodes[index + 1] });
+    });
+  }
+
   return videos.flatMap(video => {
     if (video.source.provider !== "youtube" || !video.embedUrl) return [];
     const albums = albumsByVideo.get(video.id) ?? [];
     const related = relatedByVideo.get(video.id) ?? [];
-    return [{ video, embedUrl: video.embedUrl, albums, related }];
+    return [{ video, embedUrl: video.embedUrl, albums, related, navigation: navigation.get(video.id) }];
   });
 }
 
@@ -386,11 +395,8 @@ export async function getHomepage(): Promise<Homepage> {
 
   const series = [...catalog.series.values()]
     .filter(item => item.status === "published")
-    .map(({ id, title }) => ({
-      title,
-      episodeIds: orderedEpisodes(catalog.videos, id).map(video => video.id),
-    }))
-    .filter(item => item.episodeIds.length)
+    .map(item => ({ ...item, episodes: orderedEpisodes(catalog.videos, item.id) }))
+    .filter(item => item.episodes.length)
     .sort((a, b) => a.title.localeCompare(b.title, "en"));
   return { featured, sections, series, videos: filterMedia(catalog.videos, catalog) };
 }

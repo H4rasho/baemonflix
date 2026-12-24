@@ -9,14 +9,14 @@ import { defaultLocale, ui } from "../../i18n";
 import VideoDetails from "../../components/VideoDetails.astro";
 import AlbumTracks from "../../components/AlbumTracks.astro";
 import { getWatchPages } from "../../lib/catalog";
-import { formatDuration } from "../../lib/catalog/presentation";
+import { formatDuration, getVideoLink } from "../../lib/catalog/presentation";
 
 export const getStaticPaths = (async () => {
   const pages = await getWatchPages();
   return pages.map(props => ({ params: { id: props.video.id }, props }));
 }) satisfies GetStaticPaths;
 
-const { video, embedUrl, albums, related } = Astro.props;
+const { video, embedUrl, albums, related, navigation } = Astro.props;
 const hasDetails = video.bodyEntryId || video.genres || video.credits || video.audioUrl || related.length > 0;
 const playerUrl = new URL(embedUrl);
 playerUrl.searchParams.set("playsinline", "1");
@@ -33,8 +33,8 @@ playerUrl.searchParams.set("playsinline", "1");
       </a>
     </header>
     <main class="mx-auto w-[calc(100%_-_2_*_var(--edge))] max-w-[1120px] pb-12">
-      <a class="mb-4 inline-flex items-center gap-2 text-sm/[1.5] text-muted-foreground hover:text-foreground" href="/">
-        <ArrowLeft size={18} aria-hidden="true" />{ui.backToHome}
+      <a class="mb-4 inline-flex items-center gap-2 text-sm/[1.5] text-muted-foreground hover:text-foreground" href={navigation ? `/series/${navigation.series.id}/` : "/"}>
+        <ArrowLeft size={18} aria-hidden="true" />{navigation ? ui.shows.back(navigation.series.title) : ui.backToHome}
       </a>
       <div class="relative aspect-video overflow-hidden rounded-[10px] bg-black" transition:name="video-player">
         <Still video={video} priority />
@@ -60,6 +60,12 @@ playerUrl.searchParams.set("playsinline", "1");
           {ui.watchOnYouTube}<ExternalLink size={16} aria-hidden="true" />
         </Button>
       </div>
+      {navigation && (
+        <div class="mt-6 flex flex-wrap gap-3 border-t border-white/10 pt-5">
+          {navigation.previous && <Button variant="outline" {...getVideoLink(navigation.previous)}>{ui.shows.previous}</Button>}
+          {navigation.next && <Button class="ml-auto" {...getVideoLink(navigation.next)}>{ui.shows.next}</Button>}
+        </div>
+      )}
       {(hasDetails || albums.length > 0) && (
         <article class:list={[
           "mt-7 grid gap-8 border-t border-white/10 pt-7",
