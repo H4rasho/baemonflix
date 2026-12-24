@@ -1,6 +1,6 @@
 ---
 name: baemonflix-add-content
-description: Add official BABYMONSTER content to the BAEMONFLIX Astro catalog from a URL. Use for requests to identify, classify, add or complete videos, series episodes, photo posts and album releases. Verify the original publisher, check duplicates, prepare YAML or Markdown, and validate the catalog.
+description: Add official BABYMONSTER content to the BAEMONFLIX Astro catalog from a URL. Use for requests to identify, classify, add or complete videos, series episodes, photo posts and album releases. Verify the original publisher, check duplicates, write sourced video features like DRIP, and validate the catalog.
 ---
 
 # Add BAEMONFLIX content
@@ -47,6 +47,8 @@ A making film about an M/V belongs under `behindTheScenes`. A numbered documenta
 
 - Create one English record with a stable ID and a descriptive kebab-case filename. Include a release reference comment, a concise title that distinguishes versions, quoted publication date, verified source, applicable categories and status for media. For an episode check the series and unique season/episode slot. Use the guide for albums and profiles.
 - Fill verified optional fields, including member and era IDs, duration, credits, related videos and official audio when applicable. Check for a matching album track. For videos, look for the original publisher's 16:9 thumbnail, save a verified image under `public/thumbnails/` and check the asset before linking it. Omit unavailable optional fields and report significant gaps. Do not infer all members from the group name or the era from the date alone.
-- Use YAML by default. For a requested video write-up, use a single Markdown file with YAML frontmatter and original English prose. Keep the root README focused on usage and the skill link. Never append a per-item log there.
+- For YouTube watch pages, write an original English feature by default, even for a bare URL. Follow [DRIP](../../../src/content/videos/drip.md) and the [watch page guide](references/catalog.md#write-a-video-feature). Use one Markdown record with YAML frontmatter. Preserve existing prose and IDs when expanding a record. Respect metadata-only requests. Use YAML for media without a local watch page.
+- For music videos, look for an official making film or recording session. Link a matching published entry through `relatedVideos`. If missing, include the closest verified companion when adding a full feature, unless the user limited the scope. Verify and validate it separately. Do not recursively add more videos.
+- Keep the root README focused on usage and the skill link. Never append a per-item log there.
 - Validate new media as drafts with `pnpm build`. For a request to add ready, verified content to the catalog, set it to `published` unless the user requested a draft or review. Apply published-only references at that point. Preserve manual homepage and playlist choices unless requested. A classification-only request needs no file changes.
 - Run `pnpm build` after final changes, inspect the diff and check the affected pages per the guide. Report the original URL, classification, file paths, status, verification results and any unresolved facts. Catalog status does not deploy the site.

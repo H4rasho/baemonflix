@@ -18,11 +18,17 @@ Edit one file per entry under [`src/content/`](../../../../src/content/). Use `.
 
 Use a unique, stable `id` within each collection. References and saved videos use that field. You can rename or move a file within its collection without changing its ID. Keep existing IDs even if they match the provider's video ID. Write calendar dates as quoted `"YYYY-MM-DD"` values. For videos and photos, `publishedAt` is the original publication date.
 
-## Add a body to a video
+## Write a video feature
 
-Rename the video file from `.yaml` or `.yml` to `.md`, keeping its ID. Wrap the existing YAML in `---` lines and write Markdown below the closing line. See [DRIP](../../../../src/content/videos/drip.md) for a complete example.
+Treat a YouTube URL as a request for a complete watch page. Open with a specific musical, visual or narrative detail. Explain the circumstances of the release and give the viewer something to look or listen for. For a music video, develop a short section about the concept, choreography, recording or shoot. For a making film, performance or episode, focus on what distinguishes that upload. Match the depth to the available evidence.
 
-The watch page displays the body below the player and metadata. Use any order of paragraphs, links, lists and `##` headings. For user-supplied lyrics, put each line on its own line and leave a blank line between verses. The video title is already the page heading. Videos without a body can stay in YAML.
+Link primary sources naturally in the prose. Verify scene descriptions against the actual footage or an official account of it. Distinguish teaser images and cover art from events in the finished video. Avoid invented anecdotes, copied descriptions, unsupplied lyrics and filler. If evidence is thin, keep the write-up brief and report gaps.
+
+Check the official audio credits, relevant era, participating members and release track list. Link published companion videos in both directions when useful. Keep a standalone digital single distinct from an album. Preview the rendered body, source links and related cards on each affected watch page.
+
+For an existing YAML record, rename the video file from `.yaml` or `.yml` to `.md`, keeping its ID. Wrap the existing YAML in `---` lines and write Markdown below the closing line. See [DRIP](../../../../src/content/videos/drip.md) for a complete example.
+
+The watch page displays the body below the player and metadata. Use any order of paragraphs, links, lists and `##` headings. For user-supplied lyrics, put each line on its own line and leave a blank line between verses. The video title is already the page heading. Use YAML for metadata-only requests.
 
 Use optional fields in the YAML metadata for reusable details. No HTML or layout classes are needed.
 
@@ -46,7 +52,7 @@ Each track needs a title. Add its published `videoId` when available. This singl
 ## Add and publish a video
 
 1. Open the original upload and verify its title, publication date, and posting account. Check that the account belongs to BABYMONSTER, its agency, or an official media publisher. Find the publisher's file in `publishers/`, or add a publisher with a stable `id`, a `name`, and an `accounts` map. Use platform handles without `@` and bare HTTPS origins for `external`. Update this list only after manually verifying the account or site.
-2. Create a file such as `src/content/videos/example-episode.yaml`. Replace the example title, date, and source ID with the verified upload details.
+2. Use the following metadata as frontmatter in `src/content/videos/example-episode.md` and add the feature below it. Replace the example title, date, and source ID with the verified upload details.
 
    ```yaml
    id: example-episode
