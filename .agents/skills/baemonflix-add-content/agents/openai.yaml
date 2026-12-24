@@ -1,0 +1,4 @@
+interface:
+  display_name: "Add BAEMONFLIX Content"
+  short_description: "Classify official URLs and prepare BAEMONFLIX entries"
+  default_prompt: "Use $baemonflix-add-content to verify this URL, classify the content, and prepare the BAEMONFLIX entry and validate the build."
