@@ -1,0 +1,16 @@
+# Release reference: https://www.youtube.com/watch?v=4pcmRcjMhvc
+id: last-evaluation-episode-2
+title: Last Evaluation EP.2
+publishedAt: "2023-03-16"
+source:
+  provider: youtube
+  publisher: babymonster
+  account: BABYMONSTER
+  id: 4pcmRcjMhvc
+categories:
+  - behindTheScenes
+series: last-evaluation
+season: 1
+episode: 2
+thumbnail: /thumbnails/last-evaluation-episode-2.webp
+status: published

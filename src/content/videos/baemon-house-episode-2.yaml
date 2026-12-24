@@ -1,0 +1,16 @@
+# Release reference: https://www.youtube.com/watch?v=5b-CmKweNGE
+id: baemon-house-episode-2
+title: BAEMON HOUSE EP.2
+publishedAt: "2025-09-12"
+source:
+  provider: youtube
+  publisher: babymonster
+  account: BABYMONSTER
+  id: 5b-CmKweNGE
+categories:
+  - behindTheScenes
+series: baemon-house
+season: 1
+episode: 2
+thumbnail: /thumbnails/baemon-house-episode-2.webp
+status: published

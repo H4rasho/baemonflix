@@ -1,0 +1,16 @@
+# Release reference: https://www.youtube.com/watch?v=Lsy68wAQdWQ
+id: baemon-house-episode-8
+title: BAEMON HOUSE EP.8
+publishedAt: "2025-10-31"
+source:
+  provider: youtube
+  publisher: babymonster
+  account: BABYMONSTER
+  id: Lsy68wAQdWQ
+categories:
+  - behindTheScenes
+series: baemon-house
+season: 1
+episode: 8
+thumbnail: /thumbnails/baemon-house-episode-8.webp
+status: published

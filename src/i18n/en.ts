@@ -3,6 +3,7 @@ export const en = {
   home: "Home",
   navigation: "Main navigation",
   menu: "Menu",
+  series: "Series",
   categories: {
     musicVideo: "Music Videos",
     performance: "Performances",

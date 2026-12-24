@@ -46,23 +46,56 @@ document.addEventListener("astro:page-load", () => {
 
   const menu = document.getElementById("menu")!;
   const nav = document.querySelector("nav")!;
+  const series = document.getElementById("series");
+  const trigger = document.getElementById("series-toggle");
+  const dropdown = document.getElementById("series-list");
+  function toggleSeries(open: boolean) {
+    if (!dropdown || !trigger) return;
+    dropdown.hidden = !open;
+    trigger.setAttribute("aria-expanded", String(open));
+  }
+  if (series && trigger && dropdown) {
+    const desktop = matchMedia("(min-width: 941px) and (hover: hover)");
+    series.onpointerenter = event => {
+      if (desktop.matches && event.pointerType === "mouse") toggleSeries(true);
+    };
+    series.onpointerleave = event => {
+      if (desktop.matches && event.pointerType === "mouse" && !dropdown.contains(document.activeElement)) toggleSeries(false);
+    };
+    document.addEventListener("focusin", event => {
+      if (!series.contains(event.target as Node)) toggleSeries(false);
+    }, { signal: listeners.signal });
+    trigger.onclick = event => {
+      toggleSeries(dropdown.hidden || (desktop.matches && event.detail > 0));
+    };
+  }
   function toggleMenu(open: boolean) {
+    if (!open) toggleSeries(false);
     nav.classList.toggle("open", open);
     menu.setAttribute("aria-expanded", String(open));
   }
   menu.onclick = () => toggleMenu(!nav.classList.contains("open"));
   document.addEventListener("click", e => {
-    if (!menu.contains(e.target as Node)) toggleMenu(false);
+    if (!menu.contains(e.target as Node) && !trigger?.contains(e.target as Node)) toggleMenu(false);
   }, { signal: listeners.signal });
   document.addEventListener("keydown", e => {
-    if (e.key === "Escape") toggleMenu(false);
+    if (e.key !== "Escape" || panel.open) return;
+    if (dropdown && !dropdown.hidden) {
+      toggleSeries(false);
+      trigger?.focus();
+    } else {
+      toggleMenu(false);
+    }
   }, { signal: listeners.signal });
 
   const title = document.getElementById("panel-title")!;
   const search = panel.querySelector("input")!;
-  const results = panel.querySelectorAll<HTMLElement>(".card");
+  const grid = panel.querySelector(".cards")!;
+  const results = Array.from(grid.querySelectorAll<HTMLElement>(".card"));
+  const cardsById = new Map(results.map(card => [card.dataset.id!, card]));
+  let episodes: HTMLElement[] = [];
   const empty = document.getElementById("empty")!;
-  const panelTitles = { ...ui.categories, search: ui.search, saved: ui.myList, all: ui.allVideos };
+  const panelTitles = { ...ui.categories, series: ui.series, search: ui.search, saved: ui.myList, all: ui.allVideos };
   let mode: keyof typeof panelTitles = "all";
 
   const normalize = (text: string) => text.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
@@ -73,7 +106,8 @@ document.addEventListener("astro:page-load", () => {
     const query = normalize(search.value.trim());
     results.forEach(card => {
       const categories = card.dataset.categories?.split(" ") ?? [];
-      const match = list ? saved.has(card.dataset.id!)
+      const match = mode === "series" ? episodes.includes(card)
+        : list ? saved.has(card.dataset.id!)
         : search.hidden ? categories.includes(mode)
         : normalize(card.textContent ?? "").includes(query) ||
           categoryLabels.some(([id, label]) => categories.includes(id) && normalize(label).includes(query));
@@ -87,7 +121,15 @@ document.addEventListener("astro:page-load", () => {
   document.querySelectorAll<HTMLElement>("[data-browse]").forEach(button => {
     button.onclick = () => {
       mode = button.dataset.browse as keyof typeof panelTitles;
-      title.textContent = panelTitles[mode];
+      if (mode === "series") {
+        episodes = button.dataset.episodes!.split(" ").map(id => cardsById.get(id)!);
+        grid.prepend(...episodes);
+        trigger?.focus();
+      } else if (episodes.length) {
+        grid.append(...results);
+        episodes = [];
+      }
+      title.textContent = mode === "series" ? button.textContent!.trim() : panelTitles[mode];
       search.hidden = mode !== "search" && mode !== "all";
       search.value = "";
       filter();

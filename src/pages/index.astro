@@ -3,6 +3,7 @@ import Search from "lucide-astro/Search";
 import Bookmark from "lucide-astro/Bookmark";
 import Menu from "lucide-astro/Menu";
 import Play from "lucide-astro/Play";
+import ChevronDown from "lucide-astro/ChevronDown";
 import ChevronRight from "lucide-astro/ChevronRight";
 import ChevronLeft from "lucide-astro/ChevronLeft";
 import X from "lucide-astro/X";
@@ -16,7 +17,7 @@ import { getLandingCatalog } from "../lib/catalog";
 import { formatDuration, getVideoLink } from "../lib/catalog/presentation";
 import { defaultLocale, ui } from "../i18n";
 
-const { homepage: { featured, sections, videos }, categories } = await getLandingCatalog();
+const { homepage: { featured, sections, series, videos }, categories } = await getLandingCatalog();
 ---
 <!doctype html>
 <html lang={defaultLocale}>
@@ -28,7 +29,27 @@ const { homepage: { featured, sections, videos }, categories } = await getLandin
       <a href="#home" aria-label={`Baemonflix · ${ui.home}`}><img src="/baemonflix.svg" alt="BAEMONFLIX" class="logo" /></a>
       <nav id="nav" aria-label={ui.navigation}>
         <a href="#home" aria-current="page">{ui.home}</a>
-        {categories.map(({ id }) => <button data-browse={id}>{ui.categories[id]}</button>)}
+        {categories.filter(({ id }) => id !== "behindTheScenes").map(({ id }) =>
+          <button data-browse={id}>{ui.categories[id]}</button>
+        )}
+        {series.length > 0 && (
+          <div id="series" class="relative">
+            <button id="series-toggle" aria-expanded="false" aria-controls="series-list"
+              class="group flex items-center gap-1.5 aria-expanded:text-white">
+              {ui.series}
+              <ChevronDown size={15} aria-hidden="true" class="transition-transform group-aria-expanded:rotate-180" />
+            </button>
+            <div id="series-list" hidden
+              class="rounded-xl border border-white/15 bg-[#101014] p-1.5 shadow-xl min-[941px]:absolute min-[941px]:top-full min-[941px]:-left-4 min-[941px]:w-52">
+              {series.map(({ title, episodeIds }) =>
+                <button data-browse="series" data-episodes={episodeIds.join(" ")}
+                  class="block w-full rounded-lg px-3! text-left text-sm whitespace-nowrap hover:bg-white/10 focus-visible:bg-white/10">
+                  {title}
+                </button>
+              )}
+            </div>
+          </div>
+        )}
       </nav>
       <div class="tools">
         <Button size="icon" variant="ghost" data-browse="search" aria-label={ui.search}><Search size={22} /></Button>

@@ -1,0 +1,16 @@
+# Release reference: https://www.youtube.com/watch?v=6Ej3fKYC39g
+id: baemon-house-episode-6
+title: BAEMON HOUSE EP.6
+publishedAt: "2025-10-17"
+source:
+  provider: youtube
+  publisher: babymonster
+  account: BABYMONSTER
+  id: 6Ej3fKYC39g
+categories:
+  - behindTheScenes
+series: baemon-house
+season: 1
+episode: 6
+thumbnail: /thumbnails/baemon-house-episode-6.webp
+status: published

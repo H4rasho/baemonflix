@@ -1,0 +1,16 @@
+# Release reference: https://www.youtube.com/watch?v=YLuxilQonrM
+id: baemon-house-episode-5
+title: BAEMON HOUSE EP.5
+publishedAt: "2025-10-03"
+source:
+  provider: youtube
+  publisher: babymonster
+  account: BABYMONSTER
+  id: YLuxilQonrM
+categories:
+  - behindTheScenes
+series: baemon-house
+season: 1
+episode: 5
+thumbnail: /thumbnails/baemon-house-episode-5.webp
+status: published

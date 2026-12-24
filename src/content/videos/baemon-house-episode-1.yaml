@@ -1,4 +1,4 @@
-# Release reference: https://weverse.io/babymonster/notice/29981
+# Release reference: https://www.youtube.com/watch?v=o48-eZGkHgk
 id: baemon-house-episode-1
 title: BAEMON HOUSE EP.1
 publishedAt: "2025-09-05"
@@ -12,4 +12,5 @@ categories:
 series: baemon-house
 season: 1
 episode: 1
-status: draft
+thumbnail: /thumbnails/baemon-house-episode-1.webp
+status: published

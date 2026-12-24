@@ -1,0 +1,16 @@
+# Release reference: https://www.youtube.com/watch?v=LN-G05mqGjY
+id: last-evaluation-episode-4
+title: Last Evaluation EP.4
+publishedAt: "2023-03-30"
+source:
+  provider: youtube
+  publisher: babymonster
+  account: BABYMONSTER
+  id: LN-G05mqGjY
+categories:
+  - behindTheScenes
+series: last-evaluation
+season: 1
+episode: 4
+thumbnail: /thumbnails/last-evaluation-episode-4.webp
+status: published

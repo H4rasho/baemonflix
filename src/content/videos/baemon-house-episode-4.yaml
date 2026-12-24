@@ -1,0 +1,16 @@
+# Release reference: https://www.youtube.com/watch?v=_vQIO3IyC-0
+id: baemon-house-episode-4
+title: BAEMON HOUSE EP.4
+publishedAt: "2025-09-26"
+source:
+  provider: youtube
+  publisher: babymonster
+  account: BABYMONSTER
+  id: _vQIO3IyC-0
+categories:
+  - behindTheScenes
+series: baemon-house
+season: 1
+episode: 4
+thumbnail: /thumbnails/baemon-house-episode-4.webp
+status: published

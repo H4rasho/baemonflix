@@ -22,6 +22,7 @@ type VideoOrder = Extract<HomepageSection["selection"], { mode: "automatic" }>["
 
 export interface Homepage {
   featured: Video[];
+  series: { title: string; episodeIds: string[] }[];
   sections: { key: HomepageSection["key"]; videos: Video[] }[];
   videos: Video[];
 }
@@ -383,7 +384,15 @@ export async function getHomepage(): Promise<Homepage> {
     return { key, videos: videos.slice(0, limit) };
   }).filter(section => section.videos.length > 0);
 
-  return { featured, sections, videos: filterMedia(catalog.videos, catalog) };
+  const series = [...catalog.series.values()]
+    .filter(item => item.status === "published")
+    .map(({ id, title }) => ({
+      title,
+      episodeIds: orderedEpisodes(catalog.videos, id).map(video => video.id),
+    }))
+    .filter(item => item.episodeIds.length)
+    .sort((a, b) => a.title.localeCompare(b.title, "en"));
+  return { featured, sections, series, videos: filterMedia(catalog.videos, catalog) };
 }
 
 export async function getLandingCatalog(): Promise<{ homepage: Homepage; categories: Category[] }> {
@@ -399,12 +408,15 @@ async function getSeriesEpisodes(id: string): Promise<{ series: Series; episodes
   const series = catalog.series.get(id);
   if (series?.status !== "published") return;
 
-  const episodes = catalog.videos
+  return { series, episodes: orderedEpisodes(catalog.videos, id) };
+}
+
+function orderedEpisodes(videos: Video[], id: string): Episode[] {
+  return videos
     .filter((video): video is Episode =>
       video.series === id && video.season !== undefined && video.episode !== undefined
     )
     .sort((a, b) => a.season - b.season || a.episode - b.episode);
-  return { series, episodes };
 }
 
 export async function getEpisodes(seriesId: string): Promise<Video[]> {
